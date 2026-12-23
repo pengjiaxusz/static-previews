@@ -1,0 +1,74 @@
+name: Cleanup Expired Previews & Compact History
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: 'Delete preview folders older than N days (unless .keep exists)'
+        required: false
+        default: '30'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup-and-compact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Shallow checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Prune expired preview directories
+        env:
+          RETENTION_DAYS: ${{ github.event.inputs.retention_days || '30' }}
+        run: |
+          python3 - << 'PY'
+          import datetime, os, re, shutil
+          retention = int(os.environ.get("RETENTION_DAYS", "30"))
+          cutoff = datetime.date.today() - datetime.timedelta(days=retention)
+          root = "p"
+          removed = []
+          kept = []
+          if os.path.isdir(root):
+              for name in sorted(os.listdir(root)):
+                  full = os.path.join(root, name)
+                  if not os.path.isdir(full):
+                      continue
+                  if os.path.exists(os.path.join(full, ".keep")):
+                      kept.append(name)
+                      continue
+                  m = re.match(r"^(\d{8})-[0-9a-fA-F]+$", name)
+                  if not m:
+                      continue
+                  try:
+                      d = datetime.datetime.strptime(m.group(1), "%Y%m%d").date()
+                  except ValueError:
+                      continue
+                  if d < cutoff:
+                      shutil.rmtree(full)
+                      removed.append(name)
+          os.makedirs(root, exist_ok=True)
+          gitkeep = os.path.join(root, ".gitkeep")
+          if not os.path.exists(gitkeep):
+              open(gitkeep, "w").close()
+          print(f"Cutoff: {cutoff} (retention={retention}d)")
+          print(f"Removed ({len(removed)}): {removed}")
+          print(f"Pinned (.keep) ({len(kept)}): {kept}")
+          PY
+
+      - name: Compact history to single orphan commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          TODAY=$(date -u +%Y-%m-%d)
+          git checkout --orphan _compact_tmp
+          git add -A
+          git commit -m "chore: compact previews (${TODAY})"
+          git branch -M _compact_tmp main
+          git push --force origin main
