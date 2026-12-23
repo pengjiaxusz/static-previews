@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UG-07 响应式 StatusBar 对比预览 · unbound-ui#2787</title>
+<style>
+:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
+[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button.active{background:var(--accent);color:#fff}
+.seg button:hover:not(.active){color:var(--text);background:var(--border)}
+.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
+.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-h strong{font-size:13px}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.card-b{padding:16px;flex:1;position:relative}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{opacity:.92;color:#fff}
+.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:3px 8px;font-size:11px}
+.note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
+.note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
+.note th{background:var(--surf2)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.show{display:flex}
+.hidden{display:none!important}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
+.badge.dng{background:var(--danger-bg);color:var(--danger)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="title"><span>UG-07 独立响应式 StatusBar 标准控件</span><span class="pill">unbound-ui#2787</span></div>
+  <div class="seg" data-grp="plan">
+    <button class="active" data-v="both">并排对照</button>
+    <button data-v="a">方案 A（理想原型）</button>
+    <button data-v="b">方案 B（当前降级）</button>
+  </div>
+  <label class="muted" style="display:flex;align-items:center;gap:6px">容器宽 <strong id="sbw-v">880</strong>px<input id="sbw-s" type="range" min="360" max="1000" value="880"></label>
+  <div class="seg" data-grp="theme">
+    <button class="active" data-v="light">浅色</button>
+    <button data-v="dark">深色</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="grid single" id="cmp-grid">
+      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：按 P0/P1/P2 优先级自动折叠 + 溢出菜单</strong><span class="tag-a">理想原型</span></div><div class="card-b"><div id="st-a" style="margin:0 auto;border:1px solid var(--border);border-radius:6px;padding:6px 10px;background:var(--surf2);display:flex;gap:12px;align-items:center;font-size:12px"></div></div></div>
+      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：紧凑底栏硬编码隐藏次要项</strong><span class="tag-b">当前降级</span></div><div class="card-b"><div id="st-b" style="margin:0 auto;border:1px solid var(--border);border-radius:6px;padding:6px 10px;background:var(--surf2);display:flex;gap:12px;align-items:center;font-size:12px"></div></div></div>
+    </div>
+</div>
+<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function showToast(msg, undoFn){
+  const t=$('#toast'), b=$('#toast-btn');
+  $('#toast-msg').textContent=msg;
+  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+function bindSeg(grp, cb){
+  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
+    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    cb(btn.dataset.v);
+  });
+}
+bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('plan', v => {
+  const g = $('#cmp-grid');
+  if(!g) return;
+  const pa = $('#panel-a'), pb = $('#panel-b');
+  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
+  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
+  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+});
+function r(){const w=+$('#sbw-s').value;$('#sbw-v').textContent=w;const a=$('#st-a'),b=$('#st-b');a.style.width=Math.min(w,880)+'px';b.style.width=Math.min(w,880)+'px';
+let items=['<span class="badge ok">P0 就绪</span>'];let hid=0;if(w>=520)items.push('<span>P1 帧率 60fps</span>');else hid++;if(w>=660)items.push('<span>P1 内存 214MB</span>');else hid++;if(w>=780)items.push('<span class="muted">P2 编码 UTF-8</span>');else hid++;if(hid)items.push(`<button class="btn sm" onclick="showToast('已展开 '+${hid}+' 个折叠项')">+${hid} 项</button>`);a.innerHTML=items.join('');
+b.innerHTML='<span>就绪</span>'+(w>=720?'<span class="muted">60fps · 214MB · UTF-8</span>':'');}
+$('#sbw-s').oninput=r;r();
+</script>
+</body>
+</html>
