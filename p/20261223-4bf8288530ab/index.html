@@ -5,118 +5,379 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UG-05 FloatingPanelFrame 对比预览 · unbound-ui#2785</title>
 <style>
-:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
-[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+
+:root{
+  --bg:#f3f4f6;--surf:#ffffff;--surf-glass:rgba(255,255,255,.78);--surf2:#f8fafc;--surf3:#eef2f7;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;--border-strong:#cbd5e1;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-bd:#93c5fd;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-bd:#fcd34d;
+  --ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#86efac;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 16px 36px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);
+  --r:10px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surf:#1e293b;--surf-glass:rgba(30,41,59,.78);--surf2:#0f172a;--surf3:#172033;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;--border-strong:#475569;
+  --accent:#60a5fa;--accent-bg:#172554;--accent-bd:#1d4ed8;
+  --danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;
+  --warn:#fbbf24;--warn-bg:#451a03;--warn-bd:#b45309;
+  --ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.58),0 2px 10px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
-.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
-.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);font-weight:600;white-space:nowrap}
 .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap}
 .seg button.active{background:var(--accent);color:#fff}
 .seg button:hover:not(.active){color:var(--text);background:var(--border)}
-.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
-.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
-.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
-.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{max-width:1380px;margin:16px auto;padding:0 16px 48px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.grid.single{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}
+.grid.narrow{grid-template-columns:minmax(0,1fr);max-width:460px;margin:0 auto}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card-h strong{font-size:13px}
-.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
-.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
-.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
-.card-b{padding:16px;flex:1;position:relative}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);font-weight:600;white-space:nowrap}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font-weight:600;white-space:nowrap}
+.card-b{padding:16px;flex:1;position:relative;min-width:0}
 .muted{color:var(--muted);font-size:12px}
-.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap;font-family:inherit}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pri:hover{opacity:.92;color:#fff}
-.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.pri:hover:not(:disabled){opacity:.92;color:#fff}
+.btn.dng{background:var(--danger-bg);border-color:var(--danger-bd);color:var(--danger)}
+.btn.dng:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{padding:3px 8px;font-size:11px}
+.chip{border:1px solid var(--border);background:var(--surf2);color:var(--text);padding:3px 9px;border-radius:99px;cursor:pointer;font-size:11px;font-weight:500}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);white-space:nowrap}
+.badge.dng{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-bd)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.kbd{display:inline-block;padding:0 5px;font-size:10.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--border);border-radius:4px;background:var(--surf2);color:var(--text)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note strong{color:var(--text)}
 .note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
 .note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
 .note th{background:var(--surf2)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:9px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw}
 .toast.show{display:flex}
 .hidden{display:none!important}
-.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
-.badge.dng{background:var(--danger-bg);color:var(--danger)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.slider-ctrl{display:inline-flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);padding:4px 10px;border-radius:8px;font-size:12px;color:var(--muted)}
+.slider-ctrl strong{color:var(--text);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.slider-ctrl input[type="range"]{width:130px;accent-color:var(--accent);cursor:pointer}
+.banner-info{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner-warn{padding:8px 10px;border-radius:8px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+
+.stage{position:relative;height:400px;overflow:hidden;background:var(--surf3);background-image:radial-gradient(var(--border-strong) 1px,transparent 1px);background-size:16px 16px;border-bottom:1px solid var(--border)}
+.grid.narrow .stage{height:470px}
+.stage.clamped{box-shadow:inset 0 0 0 3px var(--warn)}
+.bg-mock{position:absolute;inset:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;pointer-events:none;opacity:.72}
+.bg-tile{border-radius:10px;border:1px solid var(--border-strong);padding:12px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(16,185,129,.14));display:flex;flex-direction:column;gap:6px}
+.bg-tile.alt{background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(239,68,68,.14))}
+.bg-bar{height:8px;border-radius:99px;background:var(--accent);opacity:.38;width:72%}
+.bg-bar.s{width:46%;background:var(--ok)}
+.fp-panel{position:absolute;left:18px;top:18px;width:min(520px,calc(100% - 36px));max-height:calc(100% - 36px);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--accent-bd);background:var(--surf-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--shadow-lg);z-index:5}
+.fp-panel.dragging{background:var(--surf)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 2px 6px rgba(0,0,0,.14)!important;border-style:dashed;border-color:var(--accent)}
+.fp-panel.static-b{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--border-strong);box-shadow:var(--shadow)}
+.fp-panel.shake{animation:fpShake .26s ease}
+@keyframes fpShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.fp-head{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--accent-bg);border-bottom:1px solid var(--accent-bd);user-select:none;-webkit-user-select:none;touch-action:none}
+.fp-head.drag{cursor:grab}
+.fp-panel.dragging .fp-head.drag{cursor:grabbing}
+.fp-head.static{background:var(--surf2);border-bottom-color:var(--border);cursor:not-allowed}
+.fp-body{display:grid;grid-template-columns:184px 1fr;flex:1;min-height:0;overflow:hidden}
+.fp-list{border-right:1px solid var(--border);overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:4px}
+.fp-item{border:1px solid transparent;background:transparent;color:var(--text);border-radius:7px;padding:7px 9px;text-align:left;cursor:pointer;font-family:inherit;width:100%}
+.fp-item:hover{background:var(--surf2)}
+.fp-item.active{background:var(--accent-bg);border-color:var(--accent-bd)}
+.fp-inline{display:none;margin-top:6px;padding:7px 8px;border-radius:6px;background:var(--surf);border:1px solid var(--border);font-size:11px;color:var(--text)}
+.fp-detail{padding:11px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.diff{border:1px solid var(--border);border-radius:7px;background:var(--surf2);padding:7px 9px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.5}
+.fp-foot{padding:6px 12px;border-top:1px solid var(--border);background:var(--surf2);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.grid.narrow .fp-panel{width:calc(100% - 24px)!important}
+.grid.narrow .fp-body{grid-template-columns:1fr}
+.grid.narrow .fp-list{border-right:0}
+.grid.narrow .fp-detail{display:none}
+.grid.narrow .fp-item.active .fp-inline{display:block}
+.narrow-tag{display:none}
+.grid.narrow .narrow-tag{display:inline-flex}
+.closed-box{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--surf3);z-index:10;padding:16px;text-align:center}
+.tele{padding:8px 14px;background:var(--surf);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="title"><span>UG-05 FloatingPanelFrame（可复用拖拽悬浮面板）</span><span class="pill">unbound-ui#2785</span></div>
+  
   <div class="seg" data-grp="plan">
-    <button class="active" data-v="both">并排对照</button>
-    <button data-v="a">方案 A（理想原型）</button>
-    <button data-v="b">方案 B（当前降级）</button>
+    <button type="button" class="active" data-v="both">并排对照</button>
+    <button type="button" data-v="a">方案 A（理想原型）</button>
+    <button type="button" data-v="b">方案 B（当前降级）</button>
   </div>
-  <div class="seg" data-grp="vp"><button class="active" data-v="wide">桌面宽窗</button><button data-v="narrow">窄窗单列重排</button></div><button class="btn sm" id="fp-rst">重置位置</button>
+
+  <div class="seg" data-grp="vp">
+    <button type="button" class="active" data-v="wide">桌面宽窗（双列）</button>
+    <button type="button" data-v="narrow">窄窗单列重排</button>
+  </div>
+  <button type="button" class="btn sm" id="fp-rst">重置位置</button>
+
   <div class="seg" data-grp="theme">
-    <button class="active" data-v="light">浅色</button>
-    <button data-v="dark">深色</button>
+    <button type="button" class="active" data-v="light">浅色</button>
+    <button type="button" data-v="dark">深色</button>
   </div>
 </div>
 <div class="wrap">
-  <div class="grid" id="cmp-grid">
-      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：FloatingPanelFrame（真可拖拽 + 边界吸附）</strong><span class="tag-a">理想原型</span></div>
-        <div class="card-b" style="height:240px;background:var(--surf2);overflow:hidden" id="fp-stage">
-          <div id="fp-box" style="position:absolute;left:24px;top:24px;width:230px;background:var(--surf);border:1px solid var(--accent);border-radius:10px;box-shadow:var(--shadow);overflow:hidden">
-            <div id="fp-drag" style="padding:8px 10px;background:var(--accent-bg);font-weight:700;cursor:grab;display:flex;justify-content:space-between;align-items:center"><span>⋮⋮ 历史详情面板</span><button class="btn sm" onclick="showToast('按 Esc 或点此关闭面板')">×</button></div>
-            <div style="padding:10px;font-size:12px" class="muted">按住标题栏拖拽试试：移动时自动降级纯色背景提帧，并吸附视口边界防拖出。</div>
+
+<div class="grid" id="cmp-grid">
+  <div class="card" id="panel-a">
+    <div class="card-h"><strong>方案 A：FloatingPanelFrame（拖拽 + 降模糊提帧 + 边界钳制 + 窄窗回流）</strong><span class="tag-a">理想原型</span></div>
+    <div class="stage" id="stage-a">
+      <div class="bg-mock" aria-hidden="true">
+        <div class="bg-tile"><strong style="font-size:11px">背景画布 A</strong><div class="bg-bar"></div><div class="bg-bar s"></div></div>
+        <div class="bg-tile alt"><strong style="font-size:11px">背景画布 B（拖动看毛玻璃降级）</strong><div class="bg-bar"></div><div class="bg-bar s"></div></div>
+        <div class="bg-tile alt"><strong style="font-size:11px">时间轴区域</strong><div class="bg-bar s"></div></div>
+        <div class="bg-tile"><strong style="font-size:11px">渲染管线 60 FPS</strong><div class="bg-bar"></div></div>
+      </div>
+      <div class="fp-panel" id="box-a" role="dialog" aria-label="方案 A 悬浮历史面板">
+        <div class="fp-head drag" id="drag-a" title="按住此处拖拽，点 × 或按 Esc 关闭">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px">
+            <span class="badge" style="padding:0 5px">⋮⋮</span>
+            <span>操作历史</span>
+            <span class="badge narrow-tag">单列内联回流</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="badge ok" id="chip-a">毛玻璃 · 静止</span>
+            <button type="button" class="btn sm" id="close-a" aria-label="关闭方案 A">×</button>
           </div>
         </div>
+        <div class="fp-body">
+          <div class="fp-list" id="list-a"></div>
+          <div class="fp-detail" id="detail-a"></div>
+        </div>
+        <div class="fp-foot"><span>按住标题栏拖拽（防选字）· 按 Esc 关闭</span><span class="mono" id="pos-a">x=18, y=18</span></div>
       </div>
-      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：静态悬浮表面（无拖拽原语）</strong><span class="tag-b">当前降级</span></div>
-        <div class="card-b" style="height:240px;background:var(--surf2);position:relative;overflow:hidden">
-          <div style="position:absolute;left:24px;top:24px;width:230px;background:var(--surf);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden">
-            <div style="padding:8px 10px;background:var(--surf2);font-weight:700;display:flex;justify-content:space-between;border-bottom:1px solid var(--border)"><span>历史详情面板（固定）</span><button class="btn sm">关闭</button></div>
-            <div style="padding:10px;font-size:12px" class="muted">不可拖拽，偏移裁剪后需手工关闭重开。</div>
-          </div>
+      <div class="closed-box hidden" id="closed-a">
+        <strong>方案 A 悬浮面板已关闭</strong>
+        <span class="muted">已保留上次坐标，可原位或复位重开</span>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn sm pri" id="reopen-a">重新打开面板</button>
+          <button type="button" class="btn sm" id="reopen-rst-a">默认位置重开</button>
         </div>
       </div>
     </div>
+    <div class="tele">
+      <span>渲染：<strong id="state-a" style="color:var(--ok)">毛玻璃模糊 + 浮层阴影</strong></span>
+      <span id="clamp-a" class="badge warn hidden">已触边 · 视口边界钳制</span>
+    </div>
+  </div>
+
+  <div class="card" id="panel-b">
+    <div class="card-h"><strong>方案 B：静态 FloatingSurfaceDesc（无拖拽原语降级）</strong><span class="tag-b">当前降级</span></div>
+    <div class="stage" id="stage-b">
+      <div class="bg-mock" aria-hidden="true">
+        <div class="bg-tile"><strong style="font-size:11px">背景画布 A</strong><div class="bg-bar"></div><div class="bg-bar s"></div></div>
+        <div class="bg-tile alt"><strong style="font-size:11px">背景画布 B（静态遮挡无法拖开）</strong><div class="bg-bar"></div><div class="bg-bar s"></div></div>
+        <div class="bg-tile alt"><strong style="font-size:11px">时间轴区域</strong><div class="bg-bar s"></div></div>
+        <div class="bg-tile"><strong style="font-size:11px">固定锚定</strong><div class="bg-bar"></div></div>
+      </div>
+      <div class="fp-panel static-b" id="box-b" role="dialog" aria-label="方案 B 静态面板">
+        <div class="fp-head static" id="drag-b" title="当前降级版不可拖拽">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px">
+            <span>操作历史（固定）</span>
+            <span class="badge narrow-tag">单列内联回流</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="badge warn">不可拖拽</span>
+            <button type="button" class="btn sm" id="close-b">关闭</button>
+          </div>
+        </div>
+        <div class="fp-body">
+          <div class="fp-list" id="list-b"></div>
+          <div class="fp-detail" id="detail-b"></div>
+        </div>
+        <div class="fp-foot"><span>静态标题行（无拖拽握把）</span><span class="mono">固定 (18, 18)</span></div>
+      </div>
+      <div class="closed-box hidden" id="closed-b">
+        <strong>方案 B 面板已关闭</strong>
+        <button type="button" class="btn sm pri" id="reopen-b">重新打开面板</button>
+      </div>
+    </div>
+    <div class="tele">
+      <span>定位：<span class="mono">x=18, y=18（固定）</span></span>
+      <span class="badge warn">无拖拽握把 / 无降模糊提帧</span>
+    </div>
+  </div>
 </div>
-<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
 <script>
+
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function showToast(msg, undoFn){
-  const t=$('#toast'), b=$('#toast-btn');
-  $('#toast-msg').textContent=msg;
-  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  const t = $('#toast'), b = $('#toast-btn');
+  $('#toast-msg').textContent = msg;
+  if(undoFn){
+    b.style.display = 'inline-flex';
+    b.onclick = () => { undoFn(); t.classList.remove('show'); clearTimeout(window._tt); };
+  } else {
+    b.style.display = 'none';
+    b.onclick = null;
+  }
   t.classList.add('show');
   clearTimeout(window._tt);
-  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+  window._tt = setTimeout(() => t.classList.remove('show'), 4500);
 }
 function bindSeg(grp, cb){
-  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
-    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');
-    cb(btn.dataset.v);
+  $$('.seg[data-grp="' + grp + '"] button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.seg[data-grp="' + grp + '"] button').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.v);
+    });
   });
 }
-bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('theme', v => { document.documentElement.dataset.theme = v; });
+
+
 bindSeg('plan', v => {
-  const g = $('#cmp-grid');
+  const g = $('#cmp-grid'), pa = $('#panel-a'), pb = $('#panel-b');
   if(!g) return;
-  const pa = $('#panel-a'), pb = $('#panel-b');
-  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
-  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
-  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+  if(v === 'both'){ g.classList.remove('single'); pa.classList.remove('hidden'); pb.classList.remove('hidden'); }
+  else if(v === 'a'){ g.classList.add('single'); pa.classList.remove('hidden'); pb.classList.add('hidden'); }
+  else { g.classList.add('single'); pa.classList.add('hidden'); pb.classList.remove('hidden'); }
 });
-const box=$('#fp-box'),hdl=$('#fp-drag'),st=$('#fp-stage');let ox=0,oy=0,dr=false;
-hdl.onmousedown=e=>{dr=true;ox=e.clientX-box.offsetLeft;oy=e.clientY-box.offsetTop;box.style.boxShadow='none';};
-window.addEventListener('mouseup',()=>{if(dr){dr=false;box.style.boxShadow='var(--shadow)';}});
-window.addEventListener('mousemove',e=>{if(!dr)return;const x=Math.max(4,Math.min(st.clientWidth-box.offsetWidth-4,e.clientX-ox));const y=Math.max(4,Math.min(st.clientHeight-box.offsetHeight-4,e.clientY-oy));box.style.left=x+'px';box.style.top=y+'px';});
-$('#fp-rst').onclick=()=>{box.style.left='24px';box.style.top='24px';};
-bindSeg('vp',v=>$('#cmp-grid').classList.toggle('narrow',v==='narrow'));
+
+
+const ITEMS = [
+  {id:'h1', t:'调整主题强调色', time:'12:04:18', old:'#2563EB', nw:'#0EA5E9', desc:'外观设置 · 实时生效'},
+  {id:'h2', t:'切换浅色 / 深色模式', time:'12:03:42', old:'Light', nw:'Dark', desc:'全局主题上下文'},
+  {id:'h3', t:'修改字体缩放比例', time:'12:01:09', old:'100%', nw:'115%', desc:'辅助功能 · font_scale'},
+  {id:'h4', t:'更新缓存目录路径', time:'11:58:30', old:'C:/Cache', nw:'D:/AppCache', desc:'存储设置 · 已迁移'},
+  {id:'h5', t:'关闭启动动画', time:'11:55:12', old:'Enabled', nw:'Reduced', desc:'动效策略 · MotionPolicy'}
+];
+let selA = 'h1', selB = 'h1', posA = {x:18, y:18}, dragging = false, pid = null, offX = 0, offY = 0;
+
+function renderHist(listId, detId, selId, onPick){
+  const list = $(listId), det = $(detId);
+  list.innerHTML = '';
+  ITEMS.forEach(it => {
+    const active = it.id === selId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fp-item' + (active ? ' active' : '');
+    btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:6px;font-weight:600;font-size:12px"><span>${esc(it.t)}</span><span class="muted" style="font-size:10.5px">${esc(it.time)}</span></div>
+      <div class="muted" style="font-size:11px">${esc(it.desc)}</div>
+      <div class="fp-inline"><div>变更：<span style="color:var(--danger)">-${esc(it.old)}</span> → <span style="color:var(--ok)">+${esc(it.nw)}</span></div></div>`;
+    btn.addEventListener('click', () => onPick(it.id));
+    list.appendChild(btn);
+  });
+  const cur = ITEMS.find(x => x.id === selId) || ITEMS[0];
+  det.innerHTML = `<div style="font-weight:700;font-size:13px">${esc(cur.t)}</div>
+    <div class="muted">${esc(cur.desc)} · ${esc(cur.time)}</div>
+    <div class="diff"><div style="color:var(--danger)">- ${esc(cur.old)}</div><div style="color:var(--ok)">+ ${esc(cur.nw)}</div></div>`;
+}
+function refreshAll(){
+  renderHist('#list-a', '#detail-a', selA, id => { selA = id; refreshAll(); });
+  renderHist('#list-b', '#detail-b', selB, id => { selB = id; refreshAll(); });
+}
+
+function applyPos(nx, ny){
+  const st = $('#stage-a'), bx = $('#box-a');
+  const maxX = Math.max(6, st.clientWidth - bx.offsetWidth - 6);
+  const maxY = Math.max(6, st.clientHeight - bx.offsetHeight - 6);
+  const cx = Math.max(6, Math.min(maxX, Math.round(nx)));
+  const cy = Math.max(6, Math.min(maxY, Math.round(ny)));
+  const clamped = (cx !== Math.round(nx)) || (cy !== Math.round(ny));
+  posA = {x:cx, y:cy};
+  bx.style.left = cx + 'px';
+  bx.style.top = cy + 'px';
+  $('#pos-a').textContent = `x=${cx}, y=${cy}`;
+  st.classList.toggle('clamped', dragging && clamped);
+  $('#clamp-a').classList.toggle('hidden', !(dragging && clamped));
+}
+
+const dragA = $('#drag-a'), boxA = $('#box-a');
+dragA.addEventListener('pointerdown', e => {
+  if(e.target.closest('button')) return;
+  e.preventDefault();
+  dragging = true; pid = e.pointerId;
+  dragA.setPointerCapture(pid);
+  offX = e.clientX - boxA.offsetLeft;
+  offY = e.clientY - boxA.offsetTop;
+  boxA.classList.add('dragging');
+  $('#chip-a').className = 'badge warn';
+  $('#chip-a').textContent = '拖拽降模糊提帧中';
+  $('#state-a').style.color = 'var(--warn)';
+  $('#state-a').textContent = '纯色底 + 轻阴影（拖拽帧降级提帧）';
+});
+dragA.addEventListener('pointermove', e => {
+  if(!dragging || e.pointerId !== pid) return;
+  applyPos(e.clientX - offX, e.clientY - offY);
+});
+function endDrag(e){
+  if(!dragging) return;
+  dragging = false;
+  if(pid !== null){ try{ dragA.releasePointerCapture(pid); }catch(_){} pid = null; }
+  boxA.classList.remove('dragging');
+  $('#stage-a').classList.remove('clamped');
+  $('#clamp-a').classList.add('hidden');
+  $('#chip-a').className = 'badge ok';
+  $('#chip-a').textContent = '毛玻璃 · 静止';
+  $('#state-a').style.color = 'var(--ok)';
+  $('#state-a').textContent = '毛玻璃模糊 + 浮层阴影';
+}
+dragA.addEventListener('pointerup', endDrag);
+dragA.addEventListener('pointercancel', endDrag);
+
+function closeA(){ $('#box-a').classList.add('hidden'); $('#closed-a').classList.remove('hidden'); }
+function openA(reset){
+  $('#closed-a').classList.add('hidden'); $('#box-a').classList.remove('hidden');
+  if(reset) applyPos(18, 18); else applyPos(posA.x, posA.y);
+}
+$('#close-a').addEventListener('click', e => { e.stopPropagation(); closeA(); showToast('已关闭方案 A 面板（保留上次坐标）'); });
+$('#reopen-a').addEventListener('click', () => openA(false));
+$('#reopen-rst-a').addEventListener('click', () => openA(true));
+$('#fp-rst').addEventListener('click', () => { openA(true); showToast('已复位方案 A 坐标到 (18, 18)'); });
+
+$('#drag-b').addEventListener('pointerdown', e => {
+  if(e.target.closest('button')) return;
+  const b = $('#box-b');
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  showToast('方案 B 为静态表面，不支持拖拽');
+});
+$('#close-b').addEventListener('click', () => { $('#box-b').classList.add('hidden'); $('#closed-b').classList.remove('hidden'); });
+$('#reopen-b').addEventListener('click', () => { $('#closed-b').classList.add('hidden'); $('#box-b').classList.remove('hidden'); });
+
+window.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#box-a').classList.contains('hidden')){
+    closeA(); showToast('已通过 Esc 关闭方案 A 悬浮面板');
+  }
+});
+bindSeg('vp', v => {
+  $('#cmp-grid').classList.toggle('narrow', v === 'narrow');
+  requestAnimationFrame(() => applyPos(posA.x, posA.y));
+});
+window.addEventListener('resize', () => applyPos(posA.x, posA.y));
+refreshAll();
+
 </script>
 </body>
 </html>

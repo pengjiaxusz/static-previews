@@ -5,99 +5,306 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UG-08 DevToolsDockShell 对比预览 · unbound-ui#2788</title>
 <style>
-:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
-[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+
+:root{
+  --bg:#f3f4f6;--surf:#ffffff;--surf-glass:rgba(255,255,255,.78);--surf2:#f8fafc;--surf3:#eef2f7;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;--border-strong:#cbd5e1;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-bd:#93c5fd;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-bd:#fcd34d;
+  --ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#86efac;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 16px 36px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);
+  --r:10px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surf:#1e293b;--surf-glass:rgba(30,41,59,.78);--surf2:#0f172a;--surf3:#172033;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;--border-strong:#475569;
+  --accent:#60a5fa;--accent-bg:#172554;--accent-bd:#1d4ed8;
+  --danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;
+  --warn:#fbbf24;--warn-bg:#451a03;--warn-bd:#b45309;
+  --ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.58),0 2px 10px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
-.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
-.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);font-weight:600;white-space:nowrap}
 .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap}
 .seg button.active{background:var(--accent);color:#fff}
 .seg button:hover:not(.active){color:var(--text);background:var(--border)}
-.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
-.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
-.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
-.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{max-width:1380px;margin:16px auto;padding:0 16px 48px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.grid.single{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}
+.grid.narrow{grid-template-columns:minmax(0,1fr);max-width:460px;margin:0 auto}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card-h strong{font-size:13px}
-.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
-.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
-.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
-.card-b{padding:16px;flex:1;position:relative}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);font-weight:600;white-space:nowrap}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font-weight:600;white-space:nowrap}
+.card-b{padding:16px;flex:1;position:relative;min-width:0}
 .muted{color:var(--muted);font-size:12px}
-.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap;font-family:inherit}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pri:hover{opacity:.92;color:#fff}
-.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.pri:hover:not(:disabled){opacity:.92;color:#fff}
+.btn.dng{background:var(--danger-bg);border-color:var(--danger-bd);color:var(--danger)}
+.btn.dng:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{padding:3px 8px;font-size:11px}
+.chip{border:1px solid var(--border);background:var(--surf2);color:var(--text);padding:3px 9px;border-radius:99px;cursor:pointer;font-size:11px;font-weight:500}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);white-space:nowrap}
+.badge.dng{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-bd)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.kbd{display:inline-block;padding:0 5px;font-size:10.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--border);border-radius:4px;background:var(--surf2);color:var(--text)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note strong{color:var(--text)}
 .note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
 .note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
 .note th{background:var(--surf2)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:9px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw}
 .toast.show{display:flex}
 .hidden{display:none!important}
-.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
-.badge.dng{background:var(--danger-bg);color:var(--danger)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.slider-ctrl{display:inline-flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);padding:4px 10px;border-radius:8px;font-size:12px;color:var(--muted)}
+.slider-ctrl strong{color:var(--text);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.slider-ctrl input[type="range"]{width:130px;accent-color:var(--accent);cursor:pointer}
+.banner-info{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner-warn{padding:8px 10px;border-radius:8px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+
+.dk-stage{position:relative;height:330px;display:flex;gap:8px;overflow:hidden;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surf3)}
+.dk-stage.bottom{flex-direction:column}
+.dk-main{flex:1;min-width:0;min-height:0;border:1px solid var(--border);border-radius:8px;background:var(--surf);padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.dk-pane{width:240px;display:flex;flex-direction:column;border:1px solid var(--accent-bd);border-radius:8px;background:var(--surf);overflow:hidden;flex-shrink:0}
+.dk-stage.bottom .dk-pane{width:100%;height:170px}
+.dk-stage.float .dk-pane{position:absolute;left:42px;top:36px;width:270px;height:240px;z-index:10;box-shadow:var(--shadow-lg);border-width:2px}
+.dk-pane-h{padding:6px 8px;background:var(--accent-bg);border-bottom:1px solid var(--accent-bd);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;user-select:none}
+.dk-stage.float .dk-pane-h{cursor:grab}
+.dk-pane.b-pane{border-color:var(--border-strong)}
+.dk-pane.b-pane .dk-pane-h{background:var(--surf2);border-bottom-color:var(--border)}
+.dk-tabs{display:flex;gap:4px;padding:4px 8px;border-bottom:1px solid var(--border);background:var(--surf2)}
+.dk-tab{border:0;background:transparent;color:var(--muted);padding:3px 7px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:600}
+.dk-tab.active{background:var(--accent);color:#fff}
+.dk-in{margin:6px 8px;padding:4px 7px;border:1px solid var(--border);border-radius:5px;background:var(--surf2);color:var(--text);font-size:12px}
+.dk-list{flex:1;overflow-y:auto;padding:0 8px 6px;display:flex;flex-direction:column;gap:3px}
+.dk-row{padding:4px 6px;border-radius:5px;font-size:11.5px;cursor:pointer;border:1px solid transparent}
+.dk-row:hover{background:var(--surf2)}
+.dk-row.sel{background:var(--accent-bg);border-color:var(--accent-bd);font-weight:600}
+
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="title"><span>UG-08 DevToolsDockShell（停靠与独立窗复合容器）</span><span class="pill">unbound-ui#2788</span></div>
+  
   <div class="seg" data-grp="plan">
-    <button class="active" data-v="both">并排对照</button>
-    <button data-v="a">方案 A（理想原型）</button>
-    <button data-v="b">方案 B（当前降级）</button>
+    <button type="button" class="active" data-v="both">并排对照</button>
+    <button type="button" data-v="a">方案 A（理想原型）</button>
+    <button type="button" data-v="b">方案 B（当前降级）</button>
   </div>
-  <div class="seg" data-grp="dock"><button class="active" data-v="right">右侧停靠</button><button data-v="bottom">底部停靠</button><button data-v="float">独立窗</button></div>
+
+  <div class="seg" data-grp="dock">
+    <button type="button" class="active" data-v="right">右侧停靠</button>
+    <button type="button" data-v="bottom">底部停靠</button>
+    <button type="button" data-v="float">独立浮窗</button>
+  </div>
+  <button type="button" class="btn sm" id="dk-rst-float">重置浮窗位置</button>
+
   <div class="seg" data-grp="theme">
-    <button class="active" data-v="light">浅色</button>
-    <button data-v="dark">深色</button>
+    <button type="button" class="active" data-v="light">浅色</button>
+    <button type="button" data-v="dark">深色</button>
   </div>
 </div>
 <div class="wrap">
-  <div class="grid" id="cmp-grid">
-      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：统一原语（切换无缝保草稿）</strong><span class="tag-a">理想原型</span></div><div class="card-b"><div id="dk-a" style="display:flex;gap:8px;min-height:160px"><div style="flex:1;border:1px solid var(--border);border-radius:8px;padding:10px" class="muted">主工作区</div><div style="width:200px;border:1px solid var(--accent);background:var(--accent-bg);border-radius:8px;padding:10px"><strong>DevTools</strong><input id="dk-in-a" value="保留草稿" style="width:100%;margin-top:8px;padding:4px 6px;border-radius:4px;border:1px solid var(--border)"></div></div></div></div>
-      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：手工分支（切换偶发丢失草稿）</strong><span class="tag-b">当前降级</span></div><div class="card-b"><div id="dk-b" style="display:flex;gap:8px;min-height:160px"><div style="flex:1;border:1px solid var(--border);border-radius:8px;padding:10px" class="muted">主工作区</div><div style="width:200px;border:1px solid var(--border);background:var(--surf2);border-radius:8px;padding:10px"><strong>DevTools</strong><input id="dk-in-b" value="切换会重置" style="width:100%;margin-top:8px;padding:4px 6px;border-radius:4px;border:1px solid var(--border)"></div></div></div></div>
+
+<div class="grid" id="cmp-grid">
+  <div class="card" id="panel-a">
+    <div class="card-h"><strong>方案 A：统一 DevToolsDockShell（切停靠/独立窗完整保留状态）</strong><span class="tag-a">理想原型</span></div>
+    <div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+      <div class="dk-stage" id="stage-a">
+        <div class="dk-main">
+          <div><strong>主应用工作区</strong><div class="muted" style="margin-top:4px">先在 DevTools 里切换 Tab、改过滤词、选一条记录，再切换上方「右侧 / 底部 / 独立浮窗」试试。</div></div>
+          <div class="muted" id="mode-a">当前模式：右侧停靠</div>
+        </div>
+        <div class="dk-pane" id="pane-a">
+          <div class="dk-pane-h" id="drag-a"><span>DevTools · 统一原语</span><span class="badge ok" id="badge-a">停靠</span></div>
+          <div class="dk-tabs" id="tabs-a"></div>
+          <input class="dk-in" id="in-a" value="shader" placeholder="输入过滤草稿…">
+          <div class="dk-list" id="list-a"></div>
+        </div>
+      </div>
+      <div class="banner-info" id="info-a">切换模式不重建子树：Tab、过滤词草稿、选中项与滚动位置全部无损保留。</div>
     </div>
+  </div>
+
+  <div class="card" id="panel-b">
+    <div class="card-h"><strong>方案 B：手工分支降级（切换模式重建子树丢失草稿）</strong><span class="tag-b">当前降级</span></div>
+    <div class="card-b" style="display:flex;flex-direction:column;gap:10px">
+      <div class="dk-stage" id="stage-b">
+        <div class="dk-main">
+          <div><strong>主应用工作区</strong><div class="muted" style="margin-top:4px">独立分支在切停靠/浮窗时重建视图树，导致 Tab、过滤词和选中项被重置。</div></div>
+          <div class="muted" id="mode-b">当前模式：右侧停靠</div>
+        </div>
+        <div class="dk-pane b-pane" id="pane-b">
+          <div class="dk-pane-h" id="drag-b"><span>DevTools · 分支降级</span><span class="badge warn" id="badge-b">停靠</span></div>
+          <div class="dk-tabs" id="tabs-b"></div>
+          <input class="dk-in" id="in-b" value="shader" placeholder="输入过滤草稿…">
+          <div class="dk-list" id="list-b"></div>
+        </div>
+      </div>
+      <div class="banner-warn" id="info-b">尚未切换模式：请先修改 Tab / 过滤词，再切换上方停靠模式观察状态重置。</div>
+    </div>
+  </div>
 </div>
-<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
 <script>
+
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function showToast(msg, undoFn){
-  const t=$('#toast'), b=$('#toast-btn');
-  $('#toast-msg').textContent=msg;
-  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  const t = $('#toast'), b = $('#toast-btn');
+  $('#toast-msg').textContent = msg;
+  if(undoFn){
+    b.style.display = 'inline-flex';
+    b.onclick = () => { undoFn(); t.classList.remove('show'); clearTimeout(window._tt); };
+  } else {
+    b.style.display = 'none';
+    b.onclick = null;
+  }
   t.classList.add('show');
   clearTimeout(window._tt);
-  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+  window._tt = setTimeout(() => t.classList.remove('show'), 4500);
 }
 function bindSeg(grp, cb){
-  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
-    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');
-    cb(btn.dataset.v);
+  $$('.seg[data-grp="' + grp + '"] button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.seg[data-grp="' + grp + '"] button').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.v);
+    });
   });
 }
-bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('theme', v => { document.documentElement.dataset.theme = v; });
+
+
 bindSeg('plan', v => {
-  const g = $('#cmp-grid');
+  const g = $('#cmp-grid'), pa = $('#panel-a'), pb = $('#panel-b');
   if(!g) return;
-  const pa = $('#panel-a'), pb = $('#panel-b');
-  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
-  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
-  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+  if(v === 'both'){ g.classList.remove('single'); pa.classList.remove('hidden'); pb.classList.remove('hidden'); }
+  else if(v === 'a'){ g.classList.add('single'); pa.classList.remove('hidden'); pb.classList.add('hidden'); }
+  else { g.classList.add('single'); pa.classList.add('hidden'); pb.classList.remove('hidden'); }
 });
-bindSeg('dock',v=>{const da=$('#dk-a'),db=$('#dk-b');const f=v==='bottom'?'column':'row';da.style.flexDirection=f;db.style.flexDirection=f;const pa=da.children[1],pb=db.children[1];pa.style.width=v==='bottom'?'100%':'200px';pb.style.width=v==='bottom'?'100%':'200px';pa.style.boxShadow=v==='float'?'var(--shadow)':'none';$('#dk-in-b').value='';showToast('方案 A 已保留输入框草稿；方案 B 已模拟重置');});
+
+
+const DATA = {
+  Elements: ['<RootView>', '<NavPane width=240>', '<ShaderCanvas #main>', '<InspectorPanel>', '<StatusBar>', '<OverlayHost>'],
+  Console: ['[INFO] shader pipeline compiled (4.2ms)', '[WARN] texture atlas 82% full', '[INFO] swapchain resized 1280x800', '[ERR] missing shader uniform u_time'],
+  Perf: ['Frame #1042: 6.1 ms', 'Frame #1043: 6.4 ms (shader)', 'Frame #1044: 5.9 ms', 'Layout pass: 0.42 ms', 'GPU submit: 1.18 ms']
+};
+const TABS = ['Elements', 'Console', 'Perf'];
+const stA = {tab:'Console', q:'shader', sel:0}, stB = {tab:'Console', q:'shader', sel:0, resets:0};
+let mode = 'right';
+
+function renderSide(st, tabsId, inId, listId){
+  const tEl = $(tabsId); tEl.innerHTML = '';
+  TABS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dk-tab' + (st.tab === t ? ' active' : '');
+    b.textContent = t;
+    b.addEventListener('click', () => { st.tab = t; st.sel = 0; renderSide(st, tabsId, inId, listId); });
+    tEl.appendChild(b);
+  });
+  const inp = $(inId);
+  if(inp.value !== st.q) inp.value = st.q;
+  const rows = DATA[st.tab].filter(x => !st.q.trim() || x.toLowerCase().includes(st.q.trim().toLowerCase()));
+  const lEl = $(listId); lEl.innerHTML = '';
+  if(!rows.length){ lEl.innerHTML = '<div class="muted" style="padding:8px">无匹配条目</div>'; return; }
+  st.sel = Math.min(st.sel, rows.length - 1);
+  rows.forEach((r, i) => {
+    const d = document.createElement('div');
+    d.className = 'dk-row' + (i === st.sel ? ' sel' : '');
+    d.textContent = r;
+    d.addEventListener('click', () => { st.sel = i; renderSide(st, tabsId, inId, listId); });
+    lEl.appendChild(d);
+  });
+}
+
+$('#in-a').addEventListener('input', e => { stA.q = e.target.value; renderSide(stA, '#tabs-a', '#in-a', '#list-a'); });
+$('#in-b').addEventListener('input', e => { stB.q = e.target.value; renderSide(stB, '#tabs-b', '#in-b', '#list-b'); });
+
+function setupFloatDrag(handleId, paneId, stageId){
+  const h = $(handleId), p = $(paneId), s = $(stageId);
+  let dr = false, ox = 0, oy = 0, pid = null;
+  h.addEventListener('pointerdown', e => {
+    if(mode !== 'float') return;
+    e.preventDefault(); dr = true; pid = e.pointerId; h.setPointerCapture(pid);
+    ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop;
+  });
+  h.addEventListener('pointermove', e => {
+    if(!dr || e.pointerId !== pid) return;
+    const x = Math.max(6, Math.min(s.clientWidth - p.offsetWidth - 6, e.clientX - ox));
+    const y = Math.max(6, Math.min(s.clientHeight - p.offsetHeight - 6, e.clientY - oy));
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+  });
+  const end = () => { if(!dr) return; dr = false; if(pid !== null){ try{h.releasePointerCapture(pid);}catch(_){} pid = null; } };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+}
+setupFloatDrag('#drag-a', '#pane-a', '#stage-a');
+setupFloatDrag('#drag-b', '#pane-b', '#stage-b');
+
+bindSeg('dock', v => {
+  mode = v;
+  const lbl = {right:'右侧停靠', bottom:'底部停靠', float:'独立浮窗（可拖拽标题栏）'}[v];
+  ['#stage-a', '#stage-b'].forEach(sel => {
+    const s = $(sel);
+    s.classList.toggle('bottom', v === 'bottom');
+    s.classList.toggle('float', v === 'float');
+  });
+  ['#pane-a', '#pane-b'].forEach(sel => {
+    if(v !== 'float'){ $(sel).style.left = ''; $(sel).style.top = ''; }
+  });
+  $('#mode-a').textContent = '当前模式：' + lbl;
+  $('#mode-b').textContent = '当前模式：' + lbl;
+  $('#badge-a').textContent = v === 'float' ? '独立窗 · 可拖' : '停靠';
+  $('#badge-b').textContent = v === 'float' ? '独立窗 · 重建' : '停靠';
+
+  // Plan B simulates branch rebuild state loss
+  const lost = [];
+  if(stB.tab !== 'Elements') lost.push(`Tab(${stB.tab}→Elements)`);
+  if(stB.q) lost.push(`过滤词("${stB.q}"→空)`);
+  if(stB.sel > 0) lost.push('选中行归零');
+  stB.tab = 'Elements'; stB.q = ''; stB.sel = 0; stB.resets++;
+  $('#list-b').scrollTop = 0;
+  renderSide(stB, '#tabs-b', '#in-b', '#list-b');
+  $('#info-a').textContent = `方案 A 已无缝切至「${lbl}」，保留 Tab=${stA.tab}、过滤词="${stA.q}"。`;
+  $('#info-b').textContent = `方案 B 触发第 ${stB.resets} 次重建重置` + (lost.length ? `，已丢失：${lost.join('、')}` : '（状态已回到默认初始态）');
+});
+
+$('#dk-rst-float').addEventListener('click', () => {
+  if(mode === 'float'){
+    $('#pane-a').style.left = '42px'; $('#pane-a').style.top = '36px';
+    $('#pane-b').style.left = '42px'; $('#pane-b').style.top = '36px';
+    showToast('已重置独立浮窗位置');
+  } else {
+    showToast('请先切换到「独立浮窗」模式');
+  }
+});
+renderSide(stA, '#tabs-a', '#in-a', '#list-a');
+renderSide(stB, '#tabs-b', '#in-b', '#list-b');
+
 </script>
 </body>
 </html>

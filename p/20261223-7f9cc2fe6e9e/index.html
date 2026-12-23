@@ -5,103 +5,253 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UG-10 PathPicker 对比预览 · unbound-ui#2790</title>
 <style>
-:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
-[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+
+:root{
+  --bg:#f3f4f6;--surf:#ffffff;--surf-glass:rgba(255,255,255,.78);--surf2:#f8fafc;--surf3:#eef2f7;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;--border-strong:#cbd5e1;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-bd:#93c5fd;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-bd:#fcd34d;
+  --ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#86efac;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 16px 36px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);
+  --r:10px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surf:#1e293b;--surf-glass:rgba(30,41,59,.78);--surf2:#0f172a;--surf3:#172033;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;--border-strong:#475569;
+  --accent:#60a5fa;--accent-bg:#172554;--accent-bd:#1d4ed8;
+  --danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;
+  --warn:#fbbf24;--warn-bg:#451a03;--warn-bd:#b45309;
+  --ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.58),0 2px 10px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
-.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
-.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);font-weight:600;white-space:nowrap}
 .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap}
 .seg button.active{background:var(--accent);color:#fff}
 .seg button:hover:not(.active){color:var(--text);background:var(--border)}
-.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
-.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
-.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
-.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{max-width:1380px;margin:16px auto;padding:0 16px 48px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.grid.single{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}
+.grid.narrow{grid-template-columns:minmax(0,1fr);max-width:460px;margin:0 auto}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card-h strong{font-size:13px}
-.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
-.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
-.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
-.card-b{padding:16px;flex:1;position:relative}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);font-weight:600;white-space:nowrap}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font-weight:600;white-space:nowrap}
+.card-b{padding:16px;flex:1;position:relative;min-width:0}
 .muted{color:var(--muted);font-size:12px}
-.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap;font-family:inherit}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pri:hover{opacity:.92;color:#fff}
-.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.pri:hover:not(:disabled){opacity:.92;color:#fff}
+.btn.dng{background:var(--danger-bg);border-color:var(--danger-bd);color:var(--danger)}
+.btn.dng:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{padding:3px 8px;font-size:11px}
+.chip{border:1px solid var(--border);background:var(--surf2);color:var(--text);padding:3px 9px;border-radius:99px;cursor:pointer;font-size:11px;font-weight:500}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);white-space:nowrap}
+.badge.dng{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-bd)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.kbd{display:inline-block;padding:0 5px;font-size:10.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--border);border-radius:4px;background:var(--surf2);color:var(--text)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note strong{color:var(--text)}
 .note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
 .note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
 .note th{background:var(--surf2)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:9px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw}
 .toast.show{display:flex}
 .hidden{display:none!important}
-.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
-.badge.dng{background:var(--danger-bg);color:var(--danger)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.slider-ctrl{display:inline-flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);padding:4px 10px;border-radius:8px;font-size:12px;color:var(--muted)}
+.slider-ctrl strong{color:var(--text);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.slider-ctrl input[type="range"]{width:130px;accent-color:var(--accent);cursor:pointer}
+.banner-info{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner-warn{padding:8px 10px;border-radius:8px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+
+.pp-box{display:flex;gap:6px;margin-bottom:8px}
+.pp-in{flex:1;padding:6px 9px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surf2);color:var(--text);font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pp-drop{border:1px solid var(--border-strong);border-radius:8px;background:var(--surf);overflow:hidden;box-shadow:var(--shadow)}
+.pp-dh{padding:6px 10px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}
+.pp-list{padding:6px;display:flex;flex-direction:column;gap:4px}
+.pp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border:1px solid transparent;border-radius:6px;cursor:pointer;outline:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.pp-row:hover{background:var(--surf2)}
+.pp-row:focus,.pp-row.sel{background:var(--accent-bg);border-color:var(--accent)}
+.undo-bar{margin-top:8px;padding:7px 10px;border-radius:7px;border:1px solid var(--accent-bd);background:var(--accent-bg);color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="title"><span>UG-10 PathPicker（历史清空全部按钮与删除撤销缓冲）</span><span class="pill">unbound-ui#2790</span></div>
+  
   <div class="seg" data-grp="plan">
-    <button class="active" data-v="both">并排对照</button>
-    <button data-v="a">方案 A（理想原型）</button>
-    <button data-v="b">方案 B（当前降级）</button>
+    <button type="button" class="active" data-v="both">并排对照</button>
+    <button type="button" data-v="a">方案 A（理想原型）</button>
+    <button type="button" data-v="b">方案 B（当前降级）</button>
   </div>
-  <button class="btn sm" id="pp-rst">恢复历史</button>
+<button type="button" class="btn sm" id="pp-rst">恢复历史</button>
   <div class="seg" data-grp="theme">
-    <button class="active" data-v="light">浅色</button>
-    <button data-v="dark">深色</button>
+    <button type="button" class="active" data-v="light">浅色</button>
+    <button type="button" data-v="dark">深色</button>
   </div>
 </div>
 <div class="wrap">
-  <div class="grid" id="cmp-grid">
-      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：带清空全部 + 撤销缓冲条</strong><span class="tag-a">理想原型</span></div><div class="card-b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="muted">最近路径历史</span><button class="btn sm" id="pp-clr">清空全部</button></div><div id="pp-a" style="display:flex;flex-direction:column;gap:5px"></div></div></div>
-      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：仅键盘 Delete 删单条</strong><span class="tag-b">当前降级</span></div><div class="card-b"><div id="pp-b" style="display:flex;flex-direction:column;gap:5px"></div><div class="muted" style="margin-top:8px">提示：选中历史项后按 Shift+Delete 删除（无清空与撤销）。</div></div></div>
+
+<div class="grid" id="cmp-grid">
+  <div class="card" id="panel-a">
+    <div class="card-h"><strong>方案 A：下拉区清空全部 + 单条删除 + 内联撤销缓冲条</strong><span class="tag-a">理想原型</span></div>
+    <div class="card-b">
+      <div class="pp-box">
+        <input class="pp-in" id="in-a" value="C:/Projects/App" placeholder="输入或过滤历史路径…">
+        <button type="button" class="btn sm" id="tog-a">收起 ▴</button>
+      </div>
+      <div class="pp-drop" id="drop-a">
+        <div class="pp-dh"><span>最近路径历史（独立状态）</span><button type="button" class="btn sm dng" id="clr-a">清空全部</button></div>
+        <div class="pp-list" id="list-a"></div>
+      </div>
+      <div class="undo-bar hidden" id="undo-a"><span id="undo-msg-a"></span><button type="button" class="btn sm pri" id="undo-btn-a">撤销恢复</button></div>
     </div>
+  </div>
+
+  <div class="card" id="panel-b">
+    <div class="card-h"><strong>方案 B：仅选中后按 Shift+Delete 删除单条（无清空与撤销）</strong><span class="tag-b">当前降级</span></div>
+    <div class="card-b">
+      <div class="pp-box">
+        <input class="pp-in" id="in-b" value="C:/Projects/App" placeholder="输入或过滤历史路径…">
+        <button type="button" class="btn sm" id="tog-b">收起 ▴</button>
+      </div>
+      <div class="pp-drop" id="drop-b">
+        <div class="pp-dh"><span>最近路径历史（无清空按钮）</span><span class="muted">选中按 Shift+Delete</span></div>
+        <div class="pp-list" id="list-b"></div>
+      </div>
+      <div class="banner-warn" id="msg-b" style="margin-top:8px">点击下方某条路径选中后，按 <span class="kbd">Shift+Delete</span>（或 <span class="kbd">Delete</span>）可真实删除该条（不可撤销）。</div>
+    </div>
+  </div>
 </div>
-<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
 <script>
+
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function showToast(msg, undoFn){
-  const t=$('#toast'), b=$('#toast-btn');
-  $('#toast-msg').textContent=msg;
-  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  const t = $('#toast'), b = $('#toast-btn');
+  $('#toast-msg').textContent = msg;
+  if(undoFn){
+    b.style.display = 'inline-flex';
+    b.onclick = () => { undoFn(); t.classList.remove('show'); clearTimeout(window._tt); };
+  } else {
+    b.style.display = 'none';
+    b.onclick = null;
+  }
   t.classList.add('show');
   clearTimeout(window._tt);
-  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+  window._tt = setTimeout(() => t.classList.remove('show'), 4500);
 }
 function bindSeg(grp, cb){
-  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
-    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');
-    cb(btn.dataset.v);
+  $$('.seg[data-grp="' + grp + '"] button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.seg[data-grp="' + grp + '"] button').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.v);
+    });
   });
 }
-bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('theme', v => { document.documentElement.dataset.theme = v; });
+
+
 bindSeg('plan', v => {
-  const g = $('#cmp-grid');
+  const g = $('#cmp-grid'), pa = $('#panel-a'), pb = $('#panel-b');
   if(!g) return;
-  const pa = $('#panel-a'), pb = $('#panel-b');
-  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
-  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
-  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+  if(v === 'both'){ g.classList.remove('single'); pa.classList.remove('hidden'); pb.classList.remove('hidden'); }
+  else if(v === 'a'){ g.classList.add('single'); pa.classList.remove('hidden'); pb.classList.add('hidden'); }
+  else { g.classList.add('single'); pa.classList.add('hidden'); pb.classList.remove('hidden'); }
 });
-const PP0=['C:/Projects/App','D:/Builds/Release','D:/Logs/2026-12'];let pp=PP0.slice(),bak=[];
-function r(){const ea=$('#pp-a'),eb=$('#pp-b');ea.innerHTML='';eb.innerHTML='';pp.forEach((p,i)=>{ea.innerHTML+=`<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:6px;padding:6px 10px"><span>${p}</span><button class="btn sm" onclick="rmPp(${i})">×</button></div>`;eb.innerHTML+=`<div style="border:1px solid var(--border);border-radius:6px;padding:6px 10px">${p}</div>`;});if(!pp.length)ea.innerHTML=eb.innerHTML='<span class="muted">空历史</span>';}
-window.rmPp=i=>{bak=pp.slice();pp.splice(i,1);r();showToast('已删除 1 条路径',()=>{pp=bak;r();});};
-$('#pp-clr').onclick=()=>{bak=pp.slice();pp=[];r();showToast('已清空全部历史',()=>{pp=bak;r();});};
-$('#pp-rst').onclick=()=>{pp=PP0.slice();r();};r();
+
+
+const PP0 = ['C:/Projects/App', 'D:/Builds/Release/Win64', 'D:/Logs/2026-12/capture', 'E:/Assets/Textures'];
+let stA = PP0.slice(), stB = PP0.slice(), selA = -1, selB = 0, bakA = null, openA = true, openB = true;
+
+function showUndoA(msg){
+  $('#undo-msg-a').textContent = msg;
+  $('#undo-a').classList.remove('hidden');
+}
+function hideUndoA(){ $('#undo-a').classList.add('hidden'); }
+
+function renderA(){
+  const el = $('#list-a'); el.innerHTML = '';
+  $('#clr-a').disabled = stA.length === 0;
+  if(!stA.length){ el.innerHTML = '<div class="muted" style="padding:12px;text-align:center">空历史</div>'; return; }
+  stA.forEach((p, i) => {
+    const r = document.createElement('div');
+    r.className = 'pp-row' + (selA === i ? ' sel' : '');
+    r.tabIndex = 0;
+    r.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span><button type="button" class="btn sm" data-rm="1">×</button>`;
+    r.addEventListener('click', e => {
+      if(e.target.closest('button')) return;
+      selA = i; $('#in-a').value = p; renderA();
+    });
+    r.addEventListener('keydown', e => {
+      if(e.key === 'Delete'){ e.preventDefault(); bakA = stA.slice(); const [d] = stA.splice(i,1); selA = -1; renderA(); showUndoA(`已删除 ${d}`); }
+    });
+    r.querySelector('[data-rm]').addEventListener('click', e => {
+      e.stopPropagation(); bakA = stA.slice(); const [d] = stA.splice(i,1); selA = -1; renderA(); showUndoA(`已删除 ${d}`);
+    });
+    el.appendChild(r);
+  });
+}
+
+function renderB(){
+  const el = $('#list-b'); el.innerHTML = '';
+  if(!stB.length){ el.innerHTML = '<div class="muted" style="padding:12px;text-align:center">空历史（无法撤销，请点顶部恢复历史）</div>'; return; }
+  selB = Math.max(0, Math.min(selB, stB.length - 1));
+  stB.forEach((p, i) => {
+    const r = document.createElement('div');
+    r.className = 'pp-row' + (selB === i ? ' sel' : '');
+    r.tabIndex = 0;
+    r.textContent = p;
+    r.addEventListener('click', () => { selB = i; $('#in-b').value = p; renderB(); el.children[i]?.focus(); });
+    r.addEventListener('keydown', e => {
+      if(e.key === 'Delete'){
+        e.preventDefault();
+        const [d] = stB.splice(i, 1);
+        renderB();
+        $('#msg-b').textContent = `已永久删除 “${d}”（方案 B 无撤销缓冲，无法恢复）`;
+        if(stB.length) el.children[Math.min(i, stB.length - 1)]?.focus();
+      } else if(e.key === 'ArrowDown' && i + 1 < stB.length){ e.preventDefault(); selB = i + 1; renderB(); el.children[selB]?.focus(); }
+      else if(e.key === 'ArrowUp' && i > 0){ e.preventDefault(); selB = i - 1; renderB(); el.children[selB]?.focus(); }
+    });
+    el.appendChild(r);
+  });
+}
+
+$('#clr-a').addEventListener('click', () => {
+  if(!stA.length) return;
+  bakA = stA.slice(); stA = []; selA = -1; renderA();
+  showUndoA(`已清空 ${bakA.length} 条路径历史（方案 B 不受影响）`);
+});
+$('#undo-btn-a').addEventListener('click', () => { if(!bakA) return; stA = bakA; bakA = null; hideUndoA(); renderA(); showToast('已从撤销缓冲恢复历史'); });
+$('#tog-a').addEventListener('click', () => { openA = !openA; $('#drop-a').classList.toggle('hidden', !openA); $('#tog-a').textContent = openA ? '收起 ▴' : '展开 ▾'; });
+$('#tog-b').addEventListener('click', () => { openB = !openB; $('#drop-b').classList.toggle('hidden', !openB); $('#tog-b').textContent = openB ? '收起 ▴' : '展开 ▾'; });
+$('#pp-rst').addEventListener('click', () => { stA = PP0.slice(); stB = PP0.slice(); selA = -1; selB = 0; bakA = null; hideUndoA(); $('#msg-b').textContent = '已恢复两侧历史：选中方案 B 任意项按 Shift+Delete 测试永久删除。'; renderA(); renderB(); });
+renderA(); renderB();
+
 </script>
 </body>
 </html>

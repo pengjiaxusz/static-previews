@@ -5,102 +5,303 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UG-07 响应式 StatusBar 对比预览 · unbound-ui#2787</title>
 <style>
-:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
-[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+
+:root{
+  --bg:#f3f4f6;--surf:#ffffff;--surf-glass:rgba(255,255,255,.78);--surf2:#f8fafc;--surf3:#eef2f7;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;--border-strong:#cbd5e1;
+  --accent:#2563eb;--accent-bg:#eff6ff;--accent-bd:#93c5fd;
+  --danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;
+  --warn:#b45309;--warn-bg:#fffbeb;--warn-bd:#fcd34d;
+  --ok:#15803d;--ok-bg:#f0fdf4;--ok-bd:#86efac;
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 16px 36px rgba(15,23,42,.18),0 2px 8px rgba(15,23,42,.08);
+  --r:10px;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--surf:#1e293b;--surf-glass:rgba(30,41,59,.78);--surf2:#0f172a;--surf3:#172033;
+  --text:#f1f5f9;--muted:#94a3b8;--border:#334155;--border-strong:#475569;
+  --accent:#60a5fa;--accent-bg:#172554;--accent-bd:#1d4ed8;
+  --danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;
+  --warn:#fbbf24;--warn-bg:#451a03;--warn-bd:#b45309;
+  --ok:#4ade80;--ok-bg:#052e16;--ok-bd:#166534;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.58),0 2px 10px rgba(0,0,0,.35);
+}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
-.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
-.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);font-weight:600;white-space:nowrap}
 .seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
-.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap}
 .seg button.active{background:var(--accent);color:#fff}
 .seg button:hover:not(.active){color:var(--text);background:var(--border)}
-.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
-.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
-.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
-.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
-.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrap{max-width:1380px;margin:16px auto;padding:0 16px 48px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.grid.single{grid-template-columns:minmax(0,1fr);max-width:960px;margin:0 auto}
+.grid.narrow{grid-template-columns:minmax(0,1fr);max-width:460px;margin:0 auto}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .card-h strong{font-size:13px}
-.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
-.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
-.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
-.card-b{padding:16px;flex:1;position:relative}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);font-weight:600;white-space:nowrap}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font-weight:600;white-space:nowrap}
+.card-b{padding:16px;flex:1;position:relative;min-width:0}
 .muted{color:var(--muted);font-size:12px}
-.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s;white-space:nowrap;font-family:inherit}
+.btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn.pri:hover{opacity:.92;color:#fff}
-.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.pri:hover:not(:disabled){opacity:.92;color:#fff}
+.btn.dng{background:var(--danger-bg);border-color:var(--danger-bd);color:var(--danger)}
+.btn.dng:hover:not(:disabled){background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.sm{padding:3px 8px;font-size:11px}
+.chip{border:1px solid var(--border);background:var(--surf2);color:var(--text);padding:3px 9px;border-radius:99px;cursor:pointer;font-size:11px;font-weight:500}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-bd);white-space:nowrap}
+.badge.dng{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-bd)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.kbd{display:inline-block;padding:0 5px;font-size:10.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--border);border-radius:4px;background:var(--surf2);color:var(--text)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note strong{color:var(--text)}
 .note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
 .note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
 .note th{background:var(--surf2)}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:9px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:120;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw}
 .toast.show{display:flex}
 .hidden{display:none!important}
-.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
-.badge.dng{background:var(--danger-bg);color:var(--danger)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.slider-ctrl{display:inline-flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--border);padding:4px 10px;border-radius:8px;font-size:12px;color:var(--muted)}
+.slider-ctrl strong{color:var(--text);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.slider-ctrl input[type="range"]{width:130px;accent-color:var(--accent);cursor:pointer}
+.banner-info{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner-warn{padding:8px 10px;border-radius:8px;border:1px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+
+:root{--demo-w:880px}
+.card{overflow:visible}
+.card-h{border-radius:var(--r) var(--r) 0 0}
+.grid.stack{grid-template-columns:minmax(0,1fr)}
+.presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;padding:8px 12px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.stage-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.ruler{width:min(var(--demo-w),100%);display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.demo-frame{width:min(var(--demo-w),100%);border:1px solid var(--border-strong);border-radius:8px;background:var(--surf2)}
+.fake-vp{height:48px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);font-size:11px;color:var(--muted)}
+.sb-bar{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 8px;background:var(--surf);border-radius:0 0 8px 8px;position:relative}
+.sb-items{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
+.sb-it{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:5px;border:1px solid transparent;background:transparent;color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:inherit}
+.sb-it:hover{background:var(--surf3);border-color:var(--border)}
+.sb-it.err{color:var(--danger);font-weight:600}
+.ov-wrap{position:relative;flex-shrink:0}
+.ov-btn{border:1px solid var(--accent-bd);background:var(--accent-bg);color:var(--accent);padding:2px 8px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit}
+.ov-btn[aria-expanded="true"],.ov-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:90;min-width:240px;background:var(--surf);border:1px solid var(--border-strong);border-radius:9px;box-shadow:var(--shadow-lg);padding:6px;display:none;flex-direction:column;gap:2px}
+.pop.open{display:flex}
+.pop-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;color:var(--text);padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;text-align:left}
+.pop-item:hover{background:var(--accent-bg)}
+
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="title"><span>UG-07 独立响应式 StatusBar 标准控件</span><span class="pill">unbound-ui#2787</span></div>
+  
   <div class="seg" data-grp="plan">
-    <button class="active" data-v="both">并排对照</button>
-    <button data-v="a">方案 A（理想原型）</button>
-    <button data-v="b">方案 B（当前降级）</button>
+    <button type="button" class="active" data-v="stack">上下对照</button>
+    <button type="button" data-v="both">并排对照</button>
+    <button type="button" data-v="a">方案 A</button>
+    <button type="button" data-v="b">方案 B</button>
   </div>
-  <label class="muted" style="display:flex;align-items:center;gap:6px">容器宽 <strong id="sbw-v">880</strong>px<input id="sbw-s" type="range" min="360" max="1000" value="880"></label>
+  <label class="slider-ctrl">容器宽 <input id="sbw-s" type="range" min="360" max="920" value="880" step="2"><strong id="sbw-v">880</strong>px</label>
+
   <div class="seg" data-grp="theme">
-    <button class="active" data-v="light">浅色</button>
-    <button data-v="dark">深色</button>
+    <button type="button" class="active" data-v="light">浅色</button>
+    <button type="button" data-v="dark">深色</button>
   </div>
 </div>
 <div class="wrap">
-  <div class="grid single" id="cmp-grid">
-      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：按 P0/P1/P2 优先级自动折叠 + 溢出菜单</strong><span class="tag-a">理想原型</span></div><div class="card-b"><div id="st-a" style="margin:0 auto;border:1px solid var(--border);border-radius:6px;padding:6px 10px;background:var(--surf2);display:flex;gap:12px;align-items:center;font-size:12px"></div></div></div>
-      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：紧凑底栏硬编码隐藏次要项</strong><span class="tag-b">当前降级</span></div><div class="card-b"><div id="st-b" style="margin:0 auto;border:1px solid var(--border);border-radius:6px;padding:6px 10px;background:var(--surf2);display:flex;gap:12px;align-items:center;font-size:12px"></div></div></div>
-    </div>
+
+<div class="presets">
+  <span>快捷宽度：</span>
+  <button type="button" class="chip" data-w="900">900px（全显）</button>
+  <button type="button" class="chip" data-w="800">800px（折 1 项）</button>
+  <button type="button" class="chip" data-w="680">680px（折 2 项）</button>
+  <button type="button" class="chip" data-w="560">560px（折 3 项）</button>
+  <button type="button" class="chip" data-w="420">420px（仅 P0）</button>
+  <span style="margin-left:auto">点击右侧 <strong>+N 项</strong> 可展开真实溢出菜单</span>
 </div>
-<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+<div class="grid stack" id="cmp-grid">
+  <div class="card" id="panel-a">
+    <div class="card-h"><strong>方案 A：P0/P1/P2 阶梯平滑折叠 + 可点击溢出 Popover</strong><span class="tag-a">理想原型</span></div>
+    <div class="card-b">
+      <div class="stage-col">
+        <div class="ruler"><span id="r-a">目标宽 880px</span><span id="c-a" style="color:var(--warn)"></span></div>
+        <div class="demo-frame" id="fr-a">
+          <div class="fake-vp"><span>DevTools 模拟视口</span><span id="vb-a">6 / 6 可见</span></div>
+          <div class="sb-bar">
+            <div class="sb-items" id="st-a"></div>
+            <div class="ov-wrap hidden" id="ov-wrap">
+              <button type="button" class="ov-btn" id="ov-btn" aria-haspopup="menu" aria-expanded="false"></button>
+              <div class="pop" id="ov-pop" role="menu"></div>
+            </div>
+          </div>
+        </div>
+        <div class="muted" id="dg-a" style="width:min(var(--demo-w),100%)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="panel-b">
+    <div class="card-h"><strong>方案 B：紧凑底栏硬编码阈值直接隐藏次要项（无溢出入口）</strong><span class="tag-b">当前降级</span></div>
+    <div class="card-b">
+      <div class="stage-col">
+        <div class="ruler"><span id="r-b">目标宽 880px</span><span id="c-b" style="color:var(--warn)"></span></div>
+        <div class="demo-frame" id="fr-b">
+          <div class="fake-vp"><span>DevTools 模拟视口</span><span id="vb-b">6 / 6 可见</span></div>
+          <div class="sb-bar"><div class="sb-items" id="st-b"></div></div>
+        </div>
+        <div class="muted" id="dg-b" style="width:min(var(--demo-w),100%)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
 <script>
+
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function showToast(msg, undoFn){
-  const t=$('#toast'), b=$('#toast-btn');
-  $('#toast-msg').textContent=msg;
-  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  const t = $('#toast'), b = $('#toast-btn');
+  $('#toast-msg').textContent = msg;
+  if(undoFn){
+    b.style.display = 'inline-flex';
+    b.onclick = () => { undoFn(); t.classList.remove('show'); clearTimeout(window._tt); };
+  } else {
+    b.style.display = 'none';
+    b.onclick = null;
+  }
   t.classList.add('show');
   clearTimeout(window._tt);
-  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+  window._tt = setTimeout(() => t.classList.remove('show'), 4500);
 }
 function bindSeg(grp, cb){
-  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
-    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
-    btn.classList.add('active');
-    cb(btn.dataset.v);
+  $$('.seg[data-grp="' + grp + '"] button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.seg[data-grp="' + grp + '"] button').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      cb(btn.dataset.v);
+    });
   });
 }
-bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('theme', v => { document.documentElement.dataset.theme = v; });
+
+
+
+const SB_ITEMS = [
+  {prio:'P0', label:'就绪状态', val:'● 就绪 · 已连接', minW:0, cls:''},
+  {prio:'P0', label:'错误计数', val:'✖ 2 错 · 1 警', minW:0, cls:'err'},
+  {prio:'P1', label:'帧率', val:'60 fps', minW:500, cls:''},
+  {prio:'P1', label:'内存', val:'214 MB', minW:620, cls:''},
+  {prio:'P2', label:'渲染后端', val:'WGPU · DX12', minW:740, cls:''},
+  {prio:'P2', label:'编码', val:'UTF-8 · LF', minW:860, cls:''}
+];
+let popOpen = false;
+
 bindSeg('plan', v => {
-  const g = $('#cmp-grid');
-  if(!g) return;
-  const pa = $('#panel-a'), pb = $('#panel-b');
-  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
-  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
-  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+  const g = $('#cmp-grid'), pa = $('#panel-a'), pb = $('#panel-b');
+  g.classList.toggle('stack', v === 'stack');
+  g.classList.toggle('single', v === 'a' || v === 'b');
+  pa.classList.toggle('hidden', v === 'b');
+  pb.classList.toggle('hidden', v === 'a');
+  requestAnimationFrame(updateClamp);
 });
-function r(){const w=+$('#sbw-s').value;$('#sbw-v').textContent=w;const a=$('#st-a'),b=$('#st-b');a.style.width=Math.min(w,880)+'px';b.style.width=Math.min(w,880)+'px';
-let items=['<span class="badge ok">P0 就绪</span>'];let hid=0;if(w>=520)items.push('<span>P1 帧率 60fps</span>');else hid++;if(w>=660)items.push('<span>P1 内存 214MB</span>');else hid++;if(w>=780)items.push('<span class="muted">P2 编码 UTF-8</span>');else hid++;if(hid)items.push(`<button class="btn sm" onclick="showToast('已展开 '+${hid}+' 个折叠项')">+${hid} 项</button>`);a.innerHTML=items.join('');
-b.innerHTML='<span>就绪</span>'+(w>=720?'<span class="muted">60fps · 214MB · UTF-8</span>':'');}
-$('#sbw-s').oninput=r;r();
+
+function setPop(open){
+  popOpen = Boolean(open);
+  $('#ov-pop').classList.toggle('open', popOpen);
+  $('#ov-btn').setAttribute('aria-expanded', String(popOpen));
+}
+
+function updateClamp(){
+  const w = Number($('#sbw-s').value);
+  [['a','#fr-a','#r-a','#c-a'],['b','#fr-b','#r-b','#c-b']].forEach(([_,fs,rs,cs]) => {
+    const rw = Math.round($(fs).getBoundingClientRect().width);
+    $(rs).textContent = '目标模拟宽 ' + w + 'px';
+    $(cs).textContent = (rw > 0 && rw + 2 < w) ? `容器自适应钳制为 ${rw}px（不溢出）` : '';
+  });
+}
+
+function render(){
+  const w = Number($('#sbw-s').value);
+  $('#sbw-v').textContent = String(w);
+  document.documentElement.style.setProperty('--demo-w', w + 'px');
+  $$('.chip[data-w]').forEach(c => c.classList.toggle('active', Number(c.dataset.w) === w));
+
+  const visA = SB_ITEMS.filter(i => w >= i.minW);
+  const hidA = SB_ITEMS.filter(i => w < i.minW);
+  const elA = $('#st-a'); elA.innerHTML = '';
+  visA.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sb-it ' + it.cls;
+    b.innerHTML = `<span class="badge ${it.prio==='P0'?'':it.prio==='P1'?'ok':'warn'}" style="font-size:10px;padding:0 5px">${it.prio}</span><span>${esc(it.val)}</span>`;
+    b.addEventListener('click', () => showToast(`${it.label}：${it.val}`));
+    elA.appendChild(b);
+  });
+  $('#vb-a').textContent = `${visA.length} / ${SB_ITEMS.length} 可见` + (hidA.length ? `（+${hidA.length} 收纳）` : '');
+
+  if(hidA.length){
+    $('#ov-wrap').classList.remove('hidden');
+    $('#ov-btn').textContent = `+${hidA.length} 项 ▾`;
+    const pop = $('#ov-pop'); pop.innerHTML = '';
+    const h = document.createElement('div');
+    h.className = 'muted'; h.style.cssText = 'padding:4px 8px;border-bottom:1px solid var(--border);font-size:11px;font-weight:600';
+    h.textContent = `已折叠的状态项（${hidA.length}）`;
+    pop.appendChild(h);
+    hidA.forEach(it => {
+      const pi = document.createElement('button');
+      pi.type = 'button'; pi.className = 'pop-item';
+      pi.innerHTML = `<span><span class="badge ${it.prio==='P1'?'ok':'warn'}" style="font-size:10px;padding:0 5px;margin-right:6px">${it.prio}</span><strong>${esc(it.label)}</strong></span><span class="muted">${esc(it.val)}</span>`;
+      pi.addEventListener('click', () => { showToast(`已点击折叠项 · ${it.label}：${it.val}`); setPop(false); });
+      pop.appendChild(pi);
+    });
+    $('#dg-a').textContent = `方案 A 已将 ${hidA.map(x=>x.label).join('、')} 收入右侧 +${hidA.length} 项浮层菜单，随时可点开查看。`;
+  } else {
+    $('#ov-wrap').classList.add('hidden');
+    setPop(false);
+    $('#dg-a').textContent = '当前宽度充足，全部 6 个状态项平铺展示。';
+  }
+
+  const visB = w >= 720 ? SB_ITEMS : SB_ITEMS.slice(0, 2);
+  const elB = $('#st-b'); elB.innerHTML = '';
+  visB.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sb-it ' + it.cls;
+    b.textContent = it.val;
+    b.addEventListener('click', () => showToast(`${it.label}：${it.val}`));
+    elB.appendChild(b);
+  });
+  $('#vb-b').textContent = `${visB.length} / ${SB_ITEMS.length} 可见` + (w < 720 ? '（4 项静默丢失）' : '');
+  $('#dg-b').textContent = w < 720
+    ? '小于 720px 硬阈值：帧率、内存、渲染后端、编码 4 个次要项被直接隐藏且无溢出查看入口。'
+    : '大于等于 720px：展示全部条目（拖动滑块到 720px 以下观察突变丢失）。';
+  requestAnimationFrame(updateClamp);
+}
+
+$('#ov-btn').addEventListener('click', e => { e.stopPropagation(); setPop(!popOpen); });
+document.addEventListener('click', e => { if(popOpen && !$('#ov-wrap').contains(e.target)) setPop(false); });
+window.addEventListener('keydown', e => { if(e.key === 'Escape' && popOpen) setPop(false); });
+$('#sbw-s').addEventListener('input', render);
+$$('.chip[data-w]').forEach(c => c.addEventListener('click', () => { $('#sbw-s').value = c.dataset.w; render(); }));
+window.addEventListener('resize', updateClamp);
+render();
+
 </script>
 </body>
 </html>
