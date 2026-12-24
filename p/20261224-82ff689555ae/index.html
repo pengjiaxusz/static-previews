@@ -477,6 +477,157 @@ will-change: height, opacity, transform;
 /* =========================================================
 UNIFIED SIDEBAR VARIANTS (A / B / C)
 ========================================================= */
+/* Variant M: Minimal Change (Text-only section headers + compact sparse/empty panels) */
+.m-stack {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 4px 0 6px 0;
+}
+.m-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.m-panel:first-child {
+  border-top: none;
+}
+.m-panel.anim-slow { transition: flex-grow 350ms cubic-bezier(0.22, 1, 0.36, 1), min-height 350ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-panel.anim-snappy { transition: flex-grow 90ms ease-out, min-height 90ms ease-out; }
+.m-panel.anim-instant { transition: none; }
+.m-panel.collapsed .m-body { display: none; }
+.m-header {
+  height: 28px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+.m-header:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+.m-header-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-header:hover .m-header-title {
+  color: var(--text-primary);
+}
+.m-header-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.m-count {
+  font-size: 11px;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.38));
+  padding: 0 3px;
+}
+.m-plus {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  opacity: 0;
+  transition: opacity 80ms ease;
+}
+.m-header:hover .m-plus {
+  opacity: 0.85;
+}
+.m-plus:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+.m-chev {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.42));
+  transform: rotate(0deg);
+  transition: transform 90ms ease-out;
+}
+.m-chev.open {
+  transform: rotate(90deg);
+}
+.m-body {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 4px 6px 4px;
+}
+.m-list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 5px;
+}
+.m-list-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.m-list-btn {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.m-list-btn.selected {
+  background: rgba(96, 165, 250, 0.14);
+  color: #fff;
+}
+.m-x-hover {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 80ms ease;
+}
+.m-list-row:hover .m-x-hover {
+  opacity: 0.8;
+}
+.m-x-hover:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+.m-empty {
+  padding: 4px 12px 6px 12px;
+  font-size: 12px;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.42));
+  text-align: left;
+  line-height: 1.4;
+}
 .uni-scroll {
 flex: 1;
 min-height: 0;
@@ -731,6 +882,7 @@ white-space: nowrap;
 <button class="proto-btn" id="btnPrev" title="上一个变体 (←)">◀</button>
 <span class="proto-label">布局</span>
 <button class="proto-btn" data-variant="current">现状</button>
+<button class="proto-btn" data-variant="M">方案 M · 最小改动</button>
 <button class="proto-btn" data-variant="A">方案 A · 连续流</button>
 <button class="proto-btn" data-variant="B">方案 B · 底部存储条</button>
 <button class="proto-btn" data-variant="C">方案 C · 紧凑单轨</button>
@@ -857,7 +1009,7 @@ tree: [
 ]
 };
 }
-const VARIANTS = ["current", "A", "B", "C"];
+const VARIANTS = ["current", "M", "A", "B", "C"];
 const params = new URLSearchParams(location.search);
 const state = {
 variant: VARIANTS.includes(params.get("variant")) ? params.get("variant") : "current",
@@ -1143,6 +1295,130 @@ body.appendChild(row);
 }));
 sidebar.appendChild(stack);
 }
+function renderMinimalSidebar(sidebar, data) {
+const stack = document.createElement("div");
+stack.className = "m-stack";
+const animClass = state.motion === "current" ? "anim-slow" : state.motion === "snappy" ? "anim-snappy" : "anim-instant";
+const makePanel = (id, title, weight, minH, count, showPlus, shrinkToContent, bodyBuilder) => {
+const open = state.expandedPanels[id];
+const panel = document.createElement("div");
+panel.className = `m-panel ${animClass} ${open ? "" : "collapsed"}`;
+const applySizing = (isOpen) => {
+if (!isOpen) {
+panel.style.flexGrow = "0";
+panel.style.flexShrink = "0";
+panel.style.flexBasis = "28px";
+panel.style.minHeight = "28px";
+} else if (shrinkToContent) {
+panel.style.flexGrow = "0";
+panel.style.flexShrink = "0";
+panel.style.flexBasis = "auto";
+panel.style.minHeight = "0px";
+} else {
+panel.style.flexGrow = String(weight);
+panel.style.flexShrink = "1";
+panel.style.flexBasis = "0px";
+panel.style.minHeight = `${minH + 28}px`;
+}
+};
+applySizing(open);
+const head = document.createElement("div");
+head.className = "m-header";
+head.innerHTML = `
+<span class="m-header-title">${title}</span>
+<span class="m-header-trailing">
+${count !== null && count > 0 ? `<span class="m-count">${count}</span>` : ""}
+${showPlus ? `<span class="m-plus" title="新增">${ICONS.plus}</span>` : ""}
+<span class="m-chev ${open ? "open" : ""}">${ICONS.chevron}</span>
+</span>
+`;
+head.addEventListener("click", () => {
+state.expandedPanels[id] = !state.expandedPanels[id];
+const nextOpen = state.expandedPanels[id];
+panel.classList.toggle("collapsed", !nextOpen);
+applySizing(nextOpen);
+head.querySelector(".m-chev").classList.toggle("open", nextOpen);
+setHud(state.motion === "current" ? "面板重排: ~350ms 指数衰减" : state.motion === "snappy" ? "面板重排: 90ms" : "面板重排: 0ms 瞬切");
+});
+const body = document.createElement("div");
+body.className = `m-body ${shrinkToContent ? "" : "scroll-y"} ${id === "nav_tree" ? "scroll-both" : ""}`;
+bodyBuilder(body);
+panel.append(head, body);
+return panel;
+};
+const volCompact = data.drives.length <= 4;
+stack.appendChild(makePanel("volumes", "磁盘与卷", 0.7, 48, data.drives.length, false, volCompact, (body) => {
+data.drives.forEach(d => {
+const r = document.createElement("div");
+r.className = `cur-drive-row ${state.selectedId === d.id ? "selected" : ""}`;
+r.innerHTML = `
+<span style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ICONS.drive}</span>
+<div class="cur-drive-meta">
+<div class="cur-drive-top">
+<span class="cur-drive-name" title="${d.label}">${d.label}</span>
+<span class="cur-drive-free">${d.free}</span>
+</div>
+<div class="cur-drive-track"><div class="cur-drive-fill ${d.warn ? "warn" : ""}" style="width:${d.pct}%"></div></div>
+</div>
+`;
+r.addEventListener("click", () => { state.selectedId = d.id; state.selectedLabel = d.label; render(); });
+body.appendChild(r);
+});
+}));
+stack.appendChild(makePanel("nav_tree", "导航", 3.2, 120, null, false, false, (body) => {
+body.appendChild(renderTreeNodes(data.tree, 0, {
+rowHeightClass: "h-30",
+selectedClass: "selected",
+indentStep: 16,
+showTreeDividers: false,
+inlineDriveBar: false,
+showIndentGuides: false
+}));
+}));
+const visibleFavs = data.favorites.filter(f => !state.removedIds.has(f.id));
+stack.appendChild(makePanel("favorites", "收藏夹", 0.6, 40, visibleFavs.length, true, visibleFavs.length <= 3, (body) => {
+if (visibleFavs.length === 0) {
+body.innerHTML = `<div class="m-empty">点击 + 或拖入目录以固定收藏</div>`;
+} else {
+visibleFavs.forEach(f => {
+const row = document.createElement("div");
+row.className = "m-list-row";
+row.innerHTML = `
+<div class="m-list-btn ${state.selectedId === f.id ? "selected" : ""}" title="${f.label}">
+<span style="display:inline-flex;flex-shrink:0">${ICONS[f.icon] || ICONS.folder}</span>
+<span class="cur-list-label">${f.label}</span>
+</div>
+<button class="m-x-hover" title="移除收藏">${ICONS.close}</button>
+`;
+row.querySelector(".m-list-btn").addEventListener("click", () => { state.selectedId = f.id; state.selectedLabel = f.label; render(); });
+row.querySelector(".m-x-hover").addEventListener("click", (e) => { e.stopPropagation(); state.removedIds.add(f.id); render(); });
+body.appendChild(row);
+});
+}
+}));
+const visibleSf = data.smartFolders.filter(s => !state.removedIds.has(s.id));
+stack.appendChild(makePanel("smart_folders", "智能文件夹", 0.6, 40, visibleSf.length, true, visibleSf.length <= 3, (body) => {
+if (visibleSf.length === 0) {
+body.innerHTML = `<div class="m-empty">点击 + 保存当前筛选条件</div>`;
+} else {
+visibleSf.forEach(s => {
+const row = document.createElement("div");
+row.className = "m-list-row";
+row.innerHTML = `
+<div class="m-list-btn ${state.selectedId === s.id ? "selected" : ""}" title="${s.label}">
+<span style="display:inline-flex;flex-shrink:0;color:var(--text-secondary)">${ICONS.filter}</span>
+<span class="cur-list-label">${s.label}</span>
+</div>
+<button class="m-x-hover" title="删除">${ICONS.close}</button>
+`;
+row.querySelector(".m-list-btn").addEventListener("click", () => { state.selectedId = s.id; state.selectedLabel = s.label; render(); });
+row.querySelector(".m-x-hover").addEventListener("click", (e) => { e.stopPropagation(); state.removedIds.add(s.id); render(); });
+body.appendChild(row);
+});
+}
+}));
+sidebar.appendChild(stack);
+}
 function renderUnifiedSidebar(sidebar, data) {
 const v = state.variant;
 const scroll = document.createElement("div");
@@ -1270,6 +1546,11 @@ tags: [
 { text: "磁盘区与「此电脑」重复", cls: "warn" }
 ]
 },
+M: {
+title: "方案 M · 最小改动：去顶层分组图标 + 收缩底部空面板",
+desc: "保留原有 4 段面板结构，只修正最直接的视觉噪点：顶层分组标题（磁盘与卷 / 导航 / 收藏夹 / 智能文件夹）去掉抢戏图标并降为柔和次级字色，与下方带系统图标的目录树拉开层级；收藏夹/智能文件夹在少项或空态时按内容收缩，不再抢占大片死区；空态左对齐，移除按钮改为悬停显现。",
+tags: ["去顶层图标", "保留原结构", "少项面板自动收缩", "零死区空态"]
+},
 A: {
 title: "方案 A：极简连续单滚动流（推荐基线）",
 desc: "整栏收拢为单一连续滚动流，零局部小滚动条、零空区段死白。分组头退居为 11.5px 弱化静音标签（无彩色大图标）；全栏统一 30px 行高与 13px 字号；移除按钮改为悬停显隐；磁盘容量直接以微缩进度条内联到「此电脑」下的盘符行，消除顶部重复区。",
@@ -1341,6 +1622,8 @@ sidebar.innerHTML = "";
 const data = getDataset(state.stress);
 if (state.variant === "current") {
 renderCurrentSidebar(sidebar, data);
+} else if (state.variant === "M") {
+renderMinimalSidebar(sidebar, data);
 } else {
 renderUnifiedSidebar(sidebar, data);
 }
