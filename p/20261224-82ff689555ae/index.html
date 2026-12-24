@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UI Preview</title>
+<style>
+:root {
+--bg-app: #1c1c1e;
+--bg-sidebar: #202023;
+--bg-surface: #27272a;
+--bg-surface-elevated: #2c2c30;
+--bg-hover: rgba(255, 255, 255, 0.06);
+--bg-active: rgba(255, 255, 255, 0.09);
+--bg-selected: rgba(96, 165, 250, 0.16);
+--bg-selected-neutral: rgba(255, 255, 255, 0.10);
+--accent: #60a5fa;
+--accent-warn: #f87171;
+--text-primary: #f4f4f5;
+--text-secondary: #a1a1aa;
+--text-muted: #71717a;
+--divider: rgba(255, 255, 255, 0.08);
+--border: rgba(255, 255, 255, 0.10);
+--track-bg: rgba(255, 255, 255, 0.12);
+--shadow-float: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+--sidebar-w: 252px;
+--font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+[data-theme="light"] {
+--bg-app: #f3f4f6;
+--bg-sidebar: #f7f7f8;
+--bg-surface: #ffffff;
+--bg-surface-elevated: #ffffff;
+--bg-hover: rgba(0, 0, 0, 0.045);
+--bg-active: rgba(0, 0, 0, 0.075);
+--bg-selected: rgba(0, 103, 192, 0.10);
+--bg-selected-neutral: rgba(0, 0, 0, 0.07);
+--accent: #0067c0;
+--accent-warn: #d13438;
+--text-primary: #18181b;
+--text-secondary: #52525b;
+--text-muted: #71717a;
+--divider: rgba(0, 0, 0, 0.08);
+--border: rgba(0, 0, 0, 0.10);
+--track-bg: rgba(0, 0, 0, 0.09);
+--shadow-float: 0 12px 32px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+height: 100%;
+font-family: var(--font-sans);
+background: var(--bg-app);
+color: var(--text-primary);
+overflow: hidden;
+user-select: none;
+-webkit-font-smoothing: antialiased;
+}
+/* App Shell */
+.app-shell {
+display: flex;
+flex-direction: column;
+height: 100vh;
+width: 100vw;
+}
+/* Top Chrome */
+.topbar {
+height: 44px;
+background: var(--bg-sidebar);
+border-bottom: 1px solid var(--divider);
+display: flex;
+align-items: center;
+padding: 0 12px;
+gap: 10px;
+flex-shrink: 0;
+}
+.nav-btns { display: flex; gap: 4px; }
+.icon-btn {
+width: 28px; height: 28px;
+border-radius: 4px;
+border: none;
+background: transparent;
+color: var(--text-secondary);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: background 80ms ease;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.address-bar {
+flex: 1;
+height: 30px;
+background: var(--bg-surface);
+border: 1px solid var(--border);
+border-radius: 5px;
+display: flex;
+align-items: center;
+padding: 0 10px;
+gap: 6px;
+font-size: 12.5px;
+color: var(--text-secondary);
+overflow: hidden;
+white-space: nowrap;
+}
+.crumb { color: var(--text-primary); font-weight: 500; }
+.crumb-sep { color: var(--text-muted); font-size: 11px; }
+.search-box {
+width: 210px;
+height: 30px;
+background: var(--bg-surface);
+border: 1px solid var(--border);
+border-radius: 5px;
+display: flex;
+align-items: center;
+padding: 0 10px;
+font-size: 12px;
+color: var(--text-muted);
+gap: 6px;
+}
+/* Workspace Body */
+.workspace {
+flex: 1;
+display: flex;
+min-height: 0;
+overflow: hidden;
+}
+/* Left Navigation Pane */
+.sidebar {
+width: var(--sidebar-w);
+min-width: 180px;
+max-width: 340px;
+background: var(--bg-sidebar);
+border-right: 1px solid var(--divider);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+flex-shrink: 0;
+transition: width 120ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.sidebar.narrow { width: 204px; }
+/* Scrollbars */
+.scroll-y {
+overflow-y: auto;
+overflow-x: hidden;
+scrollbar-width: thin;
+scrollbar-color: rgba(128,128,128,0.28) transparent;
+}
+.scroll-y::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-y::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.28); border-radius: 3px; }
+.scroll-y::-webkit-scrollbar-track { background: transparent; }
+/* Right Main Pane */
+.main-pane {
+flex: 1;
+background: var(--bg-surface);
+display: flex;
+flex-direction: column;
+min-width: 0;
+padding: 16px 20px 84px 20px;
+overflow-y: auto;
+}
+.main-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 14px;
+gap: 12px;
+flex-wrap: wrap;
+}
+.main-title {
+font-size: 16px;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.main-meta {
+font-size: 12px;
+color: var(--text-muted);
+}
+.diag-banner {
+background: var(--bg-surface-elevated);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 12px 14px;
+margin-bottom: 16px;
+font-size: 12.5px;
+line-height: 1.6;
+color: var(--text-secondary);
+}
+.diag-banner strong { color: var(--text-primary); }
+.diag-tags {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-top: 8px;
+}
+.diag-tag {
+font-size: 11px;
+padding: 2px 8px;
+border-radius: 999px;
+background: var(--bg-hover);
+border: 1px solid var(--border);
+color: var(--text-secondary);
+}
+.diag-tag.warn { border-color: rgba(248, 113, 113, 0.35); color: var(--accent-warn); }
+.diag-tag.good { border-color: rgba(96, 165, 250, 0.35); color: var(--accent); }
+.file-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 13px;
+}
+.file-table th {
+text-align: left;
+font-size: 11.5px;
+font-weight: 500;
+color: var(--text-muted);
+padding: 6px 10px;
+border-bottom: 1px solid var(--divider);
+}
+.file-table td {
+padding: 7px 10px;
+border-bottom: 1px solid transparent;
+color: var(--text-secondary);
+white-space: nowrap;
+}
+.file-table tr:hover td { background: var(--bg-hover); }
+.file-table td:first-child {
+color: var(--text-primary);
+display: flex;
+align-items: center;
+gap: 8px;
+border-radius: 4px 0 0 4px;
+}
+.file-table td:last-child { border-radius: 0 4px 4px 0; }
+/* =========================================================
+CURRENT VARIANT: 4-Panel Flex Accordion Stack
+========================================================= */
+.cur-stack {
+display: flex;
+flex-direction: column;
+height: 100%;
+gap: 4px;
+padding: 4px 0;
+}
+.cur-panel {
+display: flex;
+flex-direction: column;
+min-height: 32px;
+overflow: hidden;
+}
+.cur-panel.anim-slow {
+transition: flex-grow 350ms cubic-bezier(0.22, 0.61, 0.36, 1), min-height 350ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.cur-panel.anim-snappy {
+transition: flex-grow 90ms cubic-bezier(0.1, 0.9, 0.2, 1), min-height 90ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.cur-panel.anim-instant {
+transition: none;
+}
+.cur-header {
+height: 32px;
+padding: 0 8px;
+display: flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+border-radius: 4px;
+margin: 0 4px;
+flex-shrink: 0;
+}
+.cur-header:hover { background: var(--bg-hover); }
+.cur-header-title {
+font-size: 13px;
+font-weight: 600;
+color: var(--text-primary);
+flex: 1;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.cur-header-trailing {
+display: flex;
+align-items: center;
+gap: 4px;
+opacity: 0;
+transition: opacity 100ms ease;
+}
+.cur-header:hover .cur-header-trailing { opacity: 1; }
+.cur-count { font-size: 11px; color: var(--text-muted); }
+.cur-plus {
+width: 24px; height: 24px;
+border-radius: 4px;
+display: inline-flex; align-items: center; justify-content: center;
+color: var(--text-secondary);
+}
+.cur-plus:hover { background: var(--bg-active); color: var(--text-primary); }
+.cur-chev {
+width: 14px; height: 14px;
+display: inline-flex; align-items: center; justify-content: center;
+color: var(--text-secondary);
+transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cur-chev.open { transform: rotate(90deg); }
+.cur-body {
+flex: 1;
+min-height: 0;
+padding: 4px 8px;
+overflow-y: auto;
+overflow-x: hidden;
+}
+.cur-body.scroll-both { overflow-x: auto; }
+.cur-panel.collapsed .cur-body { display: none; }
+/* Current Drive Card (2-line bulky) */
+.cur-drive-row {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 5px 6px;
+border-radius: 4px;
+cursor: pointer;
+margin-bottom: 2px;
+}
+.cur-drive-row:hover { background: var(--bg-hover); }
+.cur-drive-row.selected { background: var(--bg-selected-neutral); }
+.cur-drive-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cur-drive-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.cur-drive-name { font-size: 12px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cur-drive-free { font-size: 10.5px; color: var(--text-muted); flex-shrink: 0; }
+.cur-drive-track { height: 3px; width: 100%; border-radius: 1.5px; background: var(--track-bg); overflow: hidden; }
+.cur-drive-fill { height: 100%; border-radius: 1.5px; background: var(--accent); }
+.cur-drive-fill.warn { background: var(--accent-warn); }
+/* Current Favorites / Smart Folders (28px + left bar + permanent X) */
+.cur-list-row {
+height: 28px;
+display: flex;
+align-items: center;
+gap: 4px;
+margin-bottom: 2px;
+}
+.cur-list-btn {
+flex: 1;
+min-width: 0;
+height: 28px;
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 0 8px;
+border-radius: 4px;
+cursor: pointer;
+position: relative;
+font-size: 12px;
+color: var(--text-primary);
+}
+.cur-list-btn:hover { background: var(--bg-hover); }
+.cur-list-btn.selected { background: var(--bg-selected-neutral); }
+.cur-list-btn.selected::before {
+content: "";
+position: absolute;
+left: 0; top: 6px; bottom: 6px;
+width: 3px;
+border-radius: 2px;
+background: var(--accent);
+}
+.cur-list-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cur-x-perm {
+width: 24px; height: 24px;
+border-radius: 4px;
+border: none;
+background: transparent;
+color: var(--text-muted);
+display: inline-flex; align-items: center; justify-content: center;
+cursor: pointer;
+flex-shrink: 0;
+}
+.cur-x-perm:hover { background: var(--bg-hover); color: var(--text-primary); }
+.cur-empty {
+padding: 14px 8px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 6px;
+color: var(--text-muted);
+font-size: 11.5px;
+text-align: center;
+}
+/* =========================================================
+TREE ROWS & SUBTREE ANIMATIONS (Shared Engine)
+========================================================= */
+.tree-row {
+display: flex;
+align-items: center;
+border-radius: 4px;
+cursor: pointer;
+position: relative;
+white-space: nowrap;
+margin: 1px 4px;
+padding-right: 8px;
+}
+.tree-row:hover { background: var(--bg-hover); }
+.tree-row.selected { background: var(--bg-selected-neutral); }
+.tree-row.selected-accent { background: var(--bg-selected); }
+.tree-row.selected-bar::before {
+content: "";
+position: absolute;
+left: 0; top: 6px; bottom: 6px;
+width: 3px;
+border-radius: 2px;
+background: var(--accent);
+}
+.tree-row.h-36 { height: 34px; font-size: 14px; }
+.tree-row.h-30 { height: 30px; font-size: 13px; }
+.tree-row.h-28 { height: 28px; font-size: 12.5px; }
+.tree-chev-hit {
+width: 20px; height: 20px;
+display: inline-flex; align-items: center; justify-content: center;
+flex-shrink: 0;
+color: var(--text-secondary);
+border-radius: 4px;
+}
+.tree-chev-hit:hover { background: var(--bg-active); color: var(--text-primary); }
+.tree-chev-hit.placeholder { visibility: hidden; pointer-events: none; }
+.tree-chev-svg {
+width: 11px; height: 11px;
+transition: transform 90ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.motion-current .tree-chev-svg {
+transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tree-chev-svg.open { transform: rotate(90deg); }
+.tree-icon {
+width: 16px; height: 16px;
+flex-shrink: 0;
+margin-left: 2px;
+margin-right: 8px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.tree-label {
+flex: 1;
+min-width: 0;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.tree-right-meta {
+font-size: 11px;
+color: var(--text-muted);
+margin-left: 6px;
+flex-shrink: 0;
+}
+.tree-hover-action {
+width: 22px; height: 22px;
+border-radius: 4px;
+border: none;
+background: transparent;
+color: var(--text-muted);
+display: inline-flex; align-items: center; justify-content: center;
+cursor: pointer;
+opacity: 0;
+margin-left: 4px;
+flex-shrink: 0;
+transition: opacity 70ms ease, background 70ms ease;
+}
+.tree-row:hover .tree-hover-action { opacity: 1; }
+.tree-hover-action:hover { background: var(--bg-active); color: var(--text-primary); }
+.tree-divider {
+height: 1px;
+background: var(--divider);
+margin: 7px 12px;
+}
+/* Subtree Container (Animated via JS height/clip to accurately mirror each motion preset) */
+.subtree-wrap {
+overflow: hidden;
+will-change: height, opacity, transform;
+}
+/* =========================================================
+UNIFIED SIDEBAR VARIANTS (A / B / C)
+========================================================= */
+.uni-scroll {
+flex: 1;
+min-height: 0;
+padding: 8px 4px 14px 4px;
+overflow-y: auto;
+overflow-x: hidden;
+}
+/* Quiet Section Label (Variant A & B) */
+.sec-head {
+height: 24px;
+padding: 0 10px;
+margin-top: 10px;
+margin-bottom: 2px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+cursor: pointer;
+border-radius: 4px;
+}
+.sec-head:first-child { margin-top: 0; }
+.sec-head:hover { background: var(--bg-hover); }
+.sec-head-left {
+display: flex;
+align-items: center;
+gap: 5px;
+min-width: 0;
+}
+.sec-label {
+font-size: 11.5px;
+font-weight: 500;
+color: var(--text-muted);
+letter-spacing: 0.02em;
+}
+.sec-head:hover .sec-label { color: var(--text-secondary); }
+.sec-head-right {
+display: flex;
+align-items: center;
+gap: 2px;
+opacity: 0;
+transition: opacity 80ms ease;
+}
+.sec-head:hover .sec-head-right { opacity: 1; }
+.sec-mini-btn {
+width: 20px; height: 20px;
+border-radius: 4px;
+border: none;
+background: transparent;
+color: var(--text-secondary);
+display: inline-flex; align-items: center; justify-content: center;
+cursor: pointer;
+}
+.sec-mini-btn:hover { background: var(--bg-active); color: var(--text-primary); }
+/* Always-visible subtle chevron for Variant C */
+.sec-chev-static {
+width: 11px; height: 11px;
+color: var(--text-muted);
+transition: transform 90ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+.sec-chev-static.open { transform: rotate(90deg); }
+.sec-empty-inline {
+padding: 4px 12px 6px 26px;
+font-size: 11.5px;
+color: var(--text-muted);
+}
+/* Compact Drive Row (Variant A / C inline) */
+.compact-drive-bar {
+width: 34px;
+height: 3px;
+border-radius: 2px;
+background: var(--track-bg);
+overflow: hidden;
+flex-shrink: 0;
+margin-left: 6px;
+}
+.compact-drive-bar > span {
+display: block;
+height: 100%;
+background: var(--accent);
+border-radius: 2px;
+}
+.compact-drive-bar > span.warn { background: var(--accent-warn); }
+/* Variant B Bottom Storage Strip */
+.storage-footer {
+border-top: 1px solid var(--divider);
+padding: 8px 10px 10px 10px;
+background: var(--bg-sidebar);
+flex-shrink: 0;
+}
+.storage-footer-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 11px;
+color: var(--text-muted);
+margin-bottom: 6px;
+cursor: pointer;
+}
+.storage-footer-head:hover { color: var(--text-secondary); }
+.storage-pill-row {
+display: flex;
+align-items: center;
+gap: 8px;
+height: 24px;
+padding: 0 4px;
+border-radius: 4px;
+cursor: pointer;
+font-size: 11.5px;
+}
+.storage-pill-row:hover { background: var(--bg-hover); }
+.storage-pill-row.selected { background: var(--bg-selected-neutral); }
+/* Indent guides on hover (Variant C) */
+.indent-guides-hover .subtree-wrap {
+position: relative;
+}
+.indent-guides-hover:hover .subtree-guide-line {
+opacity: 1;
+}
+.subtree-guide-line {
+position: absolute;
+top: 2px; bottom: 2px;
+width: 1px;
+background: var(--divider);
+opacity: 0;
+pointer-events: none;
+transition: opacity 100ms ease;
+}
+/* =========================================================
+FLOATING PROTOTYPE SWITCHER BAR
+========================================================= */
+.proto-bar {
+position: fixed;
+bottom: 14px;
+left: 50%;
+transform: translateX(-50%);
+background: rgba(24, 24, 28, 0.94);
+backdrop-filter: blur(14px);
+color: #f4f4f5;
+border-radius: 12px;
+padding: 6px 10px;
+box-shadow: var(--shadow-float);
+display: flex;
+align-items: center;
+gap: 8px;
+z-index: 9999;
+font-size: 12px;
+max-width: calc(100vw - 24px);
+flex-wrap: wrap;
+justify-content: center;
+}
+[data-theme="light"] .proto-bar {
+background: rgba(24, 24, 28, 0.93);
+color: #f4f4f5;
+}
+.proto-group {
+display: flex;
+align-items: center;
+gap: 3px;
+background: rgba(255, 255, 255, 0.07);
+padding: 2px;
+border-radius: 7px;
+}
+.proto-label {
+font-size: 10.5px;
+color: #a1a1aa;
+padding: 0 5px;
+font-weight: 500;
+}
+.proto-btn {
+border: none;
+background: transparent;
+color: #d4d4d8;
+font-size: 11.5px;
+padding: 4px 8px;
+border-radius: 5px;
+cursor: pointer;
+font-family: inherit;
+transition: background 80ms ease, color 80ms ease;
+white-space: nowrap;
+}
+.proto-btn:hover { background: rgba(255, 255, 255, 0.10); color: #fff; }
+.proto-btn.active {
+background: #3b82f6;
+color: #fff;
+font-weight: 600;
+}
+.proto-btn.active-warn {
+background: #ef4444;
+color: #fff;
+font-weight: 600;
+}
+.proto-sep {
+width: 1px;
+height: 18px;
+background: rgba(255, 255, 255, 0.14);
+}
+.proto-hud {
+font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+font-size: 11px;
+color: #93c5fd;
+padding: 0 6px;
+white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<!-- Top Shell Chrome -->
+<header class="topbar">
+<div class="nav-btns">
+<button class="icon-btn" title="后退" aria-label="后退">←</button>
+<button class="icon-btn" title="前进" aria-label="前进">→</button>
+<button class="icon-btn" title="向上" aria-label="向上">↑</button>
+</div>
+<div class="address-bar" id="addressBar">
+<span class="crumb">此电脑</span>
+<span class="crumb-sep">›</span>
+<span class="crumb">工作区 (D:)</span>
+<span class="crumb-sep">›</span>
+<span class="crumb">项目归档</span>
+</div>
+<div class="search-box">
+<span>⌕</span>
+<span>搜索当前文件夹</span>
+</div>
+</header>
+<!-- Main Workspace -->
+<div class="workspace">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="main-pane">
+<div class="main-header">
+<div class="main-title" id="mainTitle">项目归档</div>
+<div class="main-meta" id="mainMeta">18 个子文件夹 · 点击左侧「项目归档」或分组头测试折叠手感</div>
+</div>
+<div class="diag-banner" id="diagBanner"></div>
+<table class="file-table">
+<thead>
+<tr>
+<th>名称</th>
+<th>修改日期</th>
+<th>类型</th>
+<th>大小</th>
+</tr>
+</thead>
+<tbody id="fileTableBody"></tbody>
+</table>
+</main>
+</div>
+</div>
+<!-- Floating Prototype Switcher -->
+<div class="proto-bar" id="protoBar">
+<div class="proto-group">
+<button class="proto-btn" id="btnPrev" title="上一个变体 (←)">◀</button>
+<span class="proto-label">布局</span>
+<button class="proto-btn" data-variant="current">现状</button>
+<button class="proto-btn" data-variant="A">方案 A · 连续流</button>
+<button class="proto-btn" data-variant="B">方案 B · 底部存储条</button>
+<button class="proto-btn" data-variant="C">方案 C · 紧凑单轨</button>
+<button class="proto-btn" id="btnNext" title="下一个变体 (→)">▶</button>
+</div>
+<div class="proto-sep"></div>
+<div class="proto-group">
+<span class="proto-label">动效</span>
+<button class="proto-btn" data-motion="current">现状(180ms慢起)</button>
+<button class="proto-btn" data-motion="snappy">紧致(80-100ms)</button>
+<button class="proto-btn" data-motion="instant">瞬切(0ms+90ms箭头)</button>
+</div>
+<div class="proto-sep"></div>
+<div class="proto-group">
+<span class="proto-label">数据</span>
+<button class="proto-btn" data-stress="normal">常规</button>
+<button class="proto-btn" data-stress="dense">长名/超密</button>
+<button class="proto-btn" data-stress="empty">空收藏</button>
+<button class="proto-btn" data-stress="narrow">窄栏</button>
+</div>
+<div class="proto-sep"></div>
+<button class="proto-btn" id="btnTheme" title="切换浅/深主题">☀ 浅色</button>
+<span class="proto-hud" id="motionHud">耗时: —</span>
+</div>
+<script>
+(() => {
+const ICONS = {
+folder: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5C1.5 2.95 1.95 2.5 2.5 2.5H6.1L7.4 4H13.5C14.05 4 14.5 4.45 14.5 5V12.5C14.5 13.05 14.05 13.5 13.5 13.5H2.5C1.95 13.5 1.5 13.05 1.5 12.5V3.5Z" fill="#F2C94C"/><path d="M1.5 5.2H14.5V12.5C14.5 13.05 14.05 13.5 13.5 13.5H2.5C1.95 13.5 1.5 13.05 1.5 12.5V5.2Z" fill="#F7D774"/></svg>`,
+folderOpen: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5C1.5 2.95 1.95 2.5 2.5 2.5H6.1L7.4 4H13.5C14.05 4 14.5 4.45 14.5 5V6.5H1.5V3.5Z" fill="#E2B43B"/><path d="M1.2 6.2H14.8L13.9 12.7C13.83 13.16 13.44 13.5 12.97 13.5H3.03C2.56 13.5 2.17 13.16 2.1 12.7L1.2 6.2Z" fill="#F7D774"/></svg>`,
+desktop: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5" fill="#3B82F6"/><rect x="3" y="4" width="10" height="6" rx="0.5" fill="#93C5FD"/><path d="M5.5 13.5H10.5M8 11.5V13.5" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+downloads: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" fill="#2563EB" fill-opacity="0.16"/><path d="M8 3.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M4.5 12.5H11.5" stroke="#3B82F6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+documents: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2.5C3 1.95 3.45 1.5 4 1.5H9.5L13 5V13.5C13 14.05 12.55 14.5 12 14.5H4C3.45 14.5 3 14.05 3 13.5V2.5Z" fill="#E2E8F0"/><path d="M9.5 1.5V5H13" fill="#CBD5E1"/><path d="M5.2 8H10.8M5.2 10.5H9.2" stroke="#64748B" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+pictures: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="11" rx="1.8" fill="#0EA5E9"/><circle cx="5.2" cy="6" r="1.3" fill="#FEF08A"/><path d="M2.5 12L6.2 8.2L9 10.8L11.2 8.8L13.5 12H2.5Z" fill="#BAE6FD"/></svg>`,
+thisPc: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="8.5" rx="1.3" fill="#64748B"/><rect x="3.2" y="3.7" width="9.6" height="6.1" rx="0.5" fill="#38BDF8"/><path d="M5.5 13.2H10.5" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+drive: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.8" y="4.5" width="12.4" height="7" rx="1.5" fill="#94A3B8"/><rect x="3" y="6" width="10" height="4" rx="0.6" fill="#CBD5E1"/><circle cx="11.2" cy="8" r="1" fill="#22C55E"/></svg>`,
+home: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 7.5L8 2.8L13.5 7.5V13.2C13.5 13.64 13.14 14 12.7 14H9.6V10.2H6.4V14H3.3C2.86 14 2.5 13.64 2.5 13.2V7.5Z" fill="#38BDF8"/></svg>`,
+filter: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8.2V12.5L6.5 11V8.2L2.5 3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>`,
+starDuotone: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.8L9.9 5.7L14.2 6.3L11.1 9.3L11.8 13.6L8 11.6L4.2 13.6L4.9 9.3L1.8 6.3L6.1 5.7L8 1.8Z" fill="#F59E0B" fill-opacity="0.35" stroke="#F59E0B" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+folderDuotone: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3.5H6.2L7.5 5H14V12.5H2V3.5Z" fill="#60A5FA" fill-opacity="0.3" stroke="#60A5FA" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+filterDuotone: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5L9.5 8.2V12.5L6.5 11V8.2L2.5 3.5Z" fill="#A78BFA" fill-opacity="0.3" stroke="#A78BFA" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+chevron: `<svg class="tree-chev-svg" viewBox="0 0 12 12" fill="none"><path d="M4.2 2.5L7.8 6L4.2 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+close: `<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>`,
+plus: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`
+};
+function buildProjectSubfolders(dense) {
+const names = dense ? [
+"2026-Q4_多端视觉规范与设计系统归档_最终版",
+"A01_高分辨率素材库_RAW_未压缩原始工程",
+"B02_客户端交互原型与动效曲线实验记录",
+"C03_音频波形与媒体预览缓存测试集",
+"D04_跨平台国际化词条与字体排版对照",
+"E05_性能基准与长列表滚动压测夹具",
+"F06_图标资源包_16px_24px_32px_多倍图",
+"G07_深浅双主题色彩对比度无障碍核验",
+"H08_旧版布局方案存档_2025年度备份",
+"I09_设计评审会议纪要与截图附件汇总",
+"J10_第三方插件扩展接口文档与示例",
+"K11_快捷键映射表与键盘导航状态机",
+"L12_批量重命名正则表达式规则库",
+"M13_云端同步冲突测试目录_副本",
+"N14_临时导出目录_待清理",
+"O15_发布会演示素材_4K_60FPS",
+"P16_用户调研访谈录音与文字稿",
+"Q17_季度回顾与下一代架构草案"
+] : [
+"01_设计系统", "02_交互原型", "03_图标资源", "04_动效测试",
+"05_文档规范", "06_发布素材", "07_音频样本", "08_图片归档",
+"09_视频剪辑", "10_备份快照", "11_插件示例", "12_评审截图",
+"13_本地化词条", "14_性能日志", "15_字体库", "16_临时草稿",
+"17_归档_2025", "18_待整理"
+];
+return names.map((label, idx) => ({
+id: `proj_${idx}`,
+label,
+icon: "folder",
+children: idx === 0 ? [
+{ id: "proj_0_a", label: dense ? "子目录_颜色令牌与圆角阶梯规范_v3" : "颜色与圆角", icon: "folder", children: [] },
+{ id: "proj_0_b", label: dense ? "子目录_侧栏导航树密度与缩进规则" : "导航树规范", icon: "folder", children: [] }
+] : []
+}));
+}
+function getDataset(stress) {
+const dense = stress === "dense";
+const empty = stress === "empty";
+return {
+drives: [
+{ id: "drv_c", label: dense ? "系统盘_Windows_NVMe (C:)" : "系统 (C:)", free: "42.5 GB", pct: 91, warn: true },
+{ id: "drv_d", label: dense ? "工作区与素材归档高速盘 (D:)" : "工作区 (D:)", free: "418 GB", pct: 58, warn: false },
+{ id: "drv_e", label: dense ? "冷备份大容量机械硬盘 (E:)" : "备份盘 (E:)", free: "1.24 TB", pct: 36, warn: false }
+],
+favorites: empty ? [] : [
+{ id: "fav_1", label: dense ? "2026_重点项目工作素材总目录" : "工作素材", icon: "folder" },
+{ id: "fav_2", label: dense ? "设计稿导出与截图评审文件夹" : "设计评审", icon: "folder" },
+{ id: "fav_3", label: "下载", icon: "downloads" }
+],
+smartFolders: empty ? [] : [
+{ id: "sf_1", label: dense ? "最近 7 天修改的大体积媒体文件" : "近期媒体", icon: "filter" },
+{ id: "sf_2", label: dense ? "未归档的待处理高星级图片" : "待整理图片", icon: "filter" }
+],
+tree: [
+{ id: "node_home", label: "主页", icon: "home", children: [] },
+{ id: "node_desktop", label: "桌面", icon: "desktop", children: [] },
+{ id: "node_downloads", label: "下载", icon: "downloads", children: [] },
+{ id: "node_docs", label: "文档", icon: "documents", children: [
+{ id: "doc_1", label: "工作周报", icon: "folder", children: [] },
+{ id: "doc_2", label: "技术笔记", icon: "folder", children: [] }
+]},
+{ id: "node_pics", label: "图片", icon: "pictures", children: [] },
+{ id: "node_thispc", label: "此电脑", icon: "thisPc", dividerBefore: true, children: [
+{ id: "pc_c", label: dense ? "系统盘_Windows_NVMe (C:)" : "系统 (C:)", icon: "drive", drivePct: 91, driveWarn: true, driveFree: "42.5 GB", children: [
+{ id: "c_users", label: "Users", icon: "folder", children: [] },
+{ id: "c_prog", label: "Program Files", icon: "folder", children: [] }
+]},
+{ id: "pc_d", label: dense ? "工作区与素材归档高速盘 (D:)" : "工作区 (D:)", icon: "drive", drivePct: 58, driveWarn: false, driveFree: "418 GB", children: [
+{ id: "d_proj", label: dense ? "项目归档（含18个长名子目录，点此测试折叠）" : "项目归档 (18项·点此测折叠)", icon: "folder", children: buildProjectSubfolders(dense) },
+{ id: "d_media", label: "媒体库", icon: "folder", children: [
+{ id: "m_1", label: "照片", icon: "folder", children: [] },
+{ id: "m_2", label: "音频", icon: "folder", children: [] }
+]},
+{ id: "d_scratch", label: "临时区", icon: "folder", children: [] }
+]},
+{ id: "pc_e", label: dense ? "冷备份大容量机械硬盘 (E:)" : "备份盘 (E:)", icon: "drive", drivePct: 36, driveWarn: false, driveFree: "1.24 TB", children: [] }
+]}
+]
+};
+}
+const VARIANTS = ["current", "A", "B", "C"];
+const params = new URLSearchParams(location.search);
+const state = {
+variant: VARIANTS.includes(params.get("variant")) ? params.get("variant") : "current",
+motion: ["current", "snappy", "instant"].includes(params.get("motion"))
+? params.get("motion")
+: (params.get("variant") && params.get("variant") !== "current" ? "instant" : "current"),
+stress: ["normal", "dense", "empty", "narrow"].includes(params.get("stress")) ? params.get("stress") : "normal",
+theme: params.get("theme") === "light" ? "light" : "dark",
+selectedId: "d_proj",
+selectedLabel: "项目归档",
+expandedNodes: new Set(["node_thispc", "pc_d", "d_proj"]),
+expandedPanels: { volumes: true, nav_tree: true, favorites: true, smart_folders: true },
+expandedSections: { fav: true, drives: true, tree: true, smart: true, storageFooter: true },
+removedIds: new Set()
+};
+function syncUrl() {
+const p = new URLSearchParams();
+p.set("variant", state.variant);
+p.set("motion", state.motion);
+if (state.stress !== "normal") p.set("stress", state.stress);
+if (state.theme !== "dark") p.set("theme", state.theme);
+history.replaceState(null, "", `?${p.toString()}`);
+}
+function setHud(text) {
+document.getElementById("motionHud").textContent = text;
+}
+function animateSubtree(wrapEl, expanding) {
+const mode = state.motion;
+if (mode === "instant") {
+wrapEl.style.transition = "none";
+wrapEl.style.height = expanding ? "auto" : "0px";
+wrapEl.style.opacity = expanding ? "1" : "0";
+wrapEl.style.transform = "none";
+if (!expanding) wrapEl.style.display = "none";
+setHud("耗时: 0ms 瞬切 (箭头 90ms)");
+return;
+}
+const fullH = wrapEl.scrollHeight || 1;
+if (mode === "current") {
+const dur = expanding ? 180 : 160;
+const capH = Math.min(fullH, Math.max(window.innerHeight - 100, 216));
+wrapEl.style.display = "block";
+if (expanding) {
+wrapEl.style.transition = "none";
+wrapEl.style.height = "0px";
+wrapEl.style.opacity = "0";
+wrapEl.style.transform = "translateY(-6px)";
+wrapEl.offsetHeight;
+wrapEl.style.transition = `height ${dur}ms cubic-bezier(0.4, 0, 0.2, 1), opacity 120ms cubic-bezier(0.1, 0.9, 0.2, 1), transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+wrapEl.style.height = `${capH}px`;
+wrapEl.style.opacity = "1";
+wrapEl.style.transform = "translateY(0)";
+setTimeout(() => { if (state.expandedNodes.has(wrapEl.dataset.nodeId)) wrapEl.style.height = "auto"; }, dur + 16);
+} else {
+wrapEl.style.transition = "none";
+wrapEl.style.height = `${capH}px`;
+wrapEl.style.opacity = "1";
+wrapEl.style.transform = "translateY(0)";
+wrapEl.offsetHeight;
+wrapEl.style.transition = `height ${dur}ms cubic-bezier(0.4, 0, 0.2, 1), opacity 120ms cubic-bezier(0.4, 0, 0.2, 1), transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+wrapEl.style.height = "0px";
+wrapEl.style.opacity = "0";
+wrapEl.style.transform = "translateY(-6px)";
+setTimeout(() => { if (!state.expandedNodes.has(wrapEl.dataset.nodeId)) wrapEl.style.display = "none"; }, dur + 16);
+}
+setHud(`耗时: ${dur}ms · 位移 ${Math.round(capH)}px (慢起步)`);
+} else if (mode === "snappy") {
+const dur = expanding ? 100 : 75;
+const capH = Math.min(fullH, 84);
+wrapEl.style.display = "block";
+if (expanding) {
+wrapEl.style.transition = "none";
+wrapEl.style.height = "0px";
+wrapEl.style.opacity = "0.25";
+wrapEl.style.transform = "none";
+wrapEl.offsetHeight;
+wrapEl.style.transition = `height ${dur}ms cubic-bezier(0.1, 0.9, 0.2, 1), opacity ${dur}ms ease-out`;
+wrapEl.style.height = `${capH}px`;
+wrapEl.style.opacity = "1";
+setTimeout(() => { if (state.expandedNodes.has(wrapEl.dataset.nodeId)) wrapEl.style.height = "auto"; }, dur + 16);
+} else {
+wrapEl.style.transition = "none";
+wrapEl.style.height = `${capH}px`;
+wrapEl.style.opacity = "1";
+wrapEl.offsetHeight;
+wrapEl.style.transition = `height ${dur}ms cubic-bezier(0.1, 0.9, 0.2, 1), opacity ${dur}ms ease-out`;
+wrapEl.style.height = "0px";
+wrapEl.style.opacity = "0";
+setTimeout(() => { if (!state.expandedNodes.has(wrapEl.dataset.nodeId)) wrapEl.style.display = "none"; }, dur + 16);
+}
+setHud(`耗时: ${dur}ms · 封顶位移 ${Math.round(capH)}px (快出)`);
+}
+}
+function renderTreeNodes(nodes, depth, opts) {
+const frag = document.createDocumentFragment();
+nodes.forEach(node => {
+if (node.dividerBefore && opts.showTreeDividers) {
+const div = document.createElement("div");
+div.className = "tree-divider";
+frag.appendChild(div);
+}
+const hasChildren = node.children && node.children.length > 0;
+const isOpen = state.expandedNodes.has(node.id);
+const isSelected = state.selectedId === node.id;
+const row = document.createElement("div");
+row.className = `tree-row ${opts.rowHeightClass} ${isSelected ? opts.selectedClass : ""}`;
+const indentPx = Math.min(depth * opts.indentStep, 56) + 6;
+row.style.paddingLeft = `${indentPx}px`;
+row.title = node.label;
+const chevHit = document.createElement("span");
+chevHit.className = `tree-chev-hit ${hasChildren ? "" : "placeholder"}`;
+chevHit.innerHTML = ICONS.chevron;
+if (isOpen) chevHit.querySelector("svg").classList.add("open");
+const iconEl = document.createElement("span");
+iconEl.className = "tree-icon";
+const iconKey = (node.icon === "folder" && isOpen) ? "folderOpen" : node.icon;
+iconEl.innerHTML = ICONS[iconKey] || ICONS.folder;
+const labelEl = document.createElement("span");
+labelEl.className = "tree-label";
+labelEl.textContent = node.label;
+row.append(chevHit, iconEl, labelEl);
+if (opts.inlineDriveBar && typeof node.drivePct === "number") {
+const freeSpan = document.createElement("span");
+freeSpan.className = "tree-right-meta";
+freeSpan.textContent = node.driveFree;
+const bar = document.createElement("span");
+bar.className = "compact-drive-bar";
+bar.innerHTML = `<span class="${node.driveWarn ? "warn" : ""}" style="width:${node.drivePct}%"></span>`;
+row.append(freeSpan, bar);
+}
+let subWrap = null;
+if (hasChildren) {
+subWrap = document.createElement("div");
+subWrap.className = "subtree-wrap";
+subWrap.dataset.nodeId = node.id;
+if (opts.showIndentGuides) {
+const guide = document.createElement("div");
+guide.className = "subtree-guide-line";
+guide.style.left = `${indentPx + 10}px`;
+subWrap.appendChild(guide);
+}
+subWrap.appendChild(renderTreeNodes(node.children, depth + 1, opts));
+if (!isOpen) {
+subWrap.style.display = "none";
+subWrap.style.height = "0px";
+}
+}
+const toggleExpand = (e) => {
+e.stopPropagation();
+if (!hasChildren) return;
+const nextOpen = !state.expandedNodes.has(node.id);
+if (nextOpen) state.expandedNodes.add(node.id);
+else state.expandedNodes.delete(node.id);
+chevHit.querySelector("svg").classList.toggle("open", nextOpen);
+if (node.icon === "folder") {
+iconEl.innerHTML = nextOpen ? ICONS.folderOpen : ICONS.folder;
+}
+if (subWrap) animateSubtree(subWrap, nextOpen);
+};
+chevHit.addEventListener("click", toggleExpand);
+row.addEventListener("click", () => {
+state.selectedId = node.id;
+state.selectedLabel = node.label;
+document.querySelectorAll(".sidebar .selected, .sidebar .selected-accent, .sidebar .selected-bar").forEach(el => {
+el.classList.remove("selected", "selected-accent", "selected-bar");
+});
+opts.selectedClass.split(" ").filter(Boolean).forEach(c => row.classList.add(c));
+updateMainPane();
+});
+row.addEventListener("dblclick", toggleExpand);
+frag.appendChild(row);
+if (subWrap) frag.appendChild(subWrap);
+});
+return frag;
+}
+function renderCurrentSidebar(sidebar, data) {
+const stack = document.createElement("div");
+stack.className = "cur-stack";
+const animClass = state.motion === "current" ? "anim-slow" : state.motion === "snappy" ? "anim-snappy" : "anim-instant";
+const makePanel = (id, title, iconSvg, weight, minH, count, showPlus, bodyBuilder) => {
+const open = state.expandedPanels[id];
+const panel = document.createElement("div");
+panel.className = `cur-panel ${animClass} ${open ? "" : "collapsed"}`;
+panel.style.flexGrow = open ? String(weight) : "0";
+panel.style.flexBasis = open ? "0px" : "32px";
+panel.style.minHeight = open ? `${minH + 32}px` : "32px";
+const head = document.createElement("div");
+head.className = "cur-header";
+head.innerHTML = `
+${iconSvg}
+<span class="cur-header-title">${title}</span>
+<span class="cur-header-trailing">
+${count !== null ? `<span class="cur-count">${count}</span>` : ""}
+${showPlus ? `<span class="cur-plus" title="新增">${ICONS.plus}</span>` : ""}
+<span class="cur-chev ${open ? "open" : ""}">${ICONS.chevron}</span>
+</span>
+`;
+head.addEventListener("click", () => {
+state.expandedPanels[id] = !state.expandedPanels[id];
+const nextOpen = state.expandedPanels[id];
+panel.classList.toggle("collapsed", !nextOpen);
+panel.style.flexGrow = nextOpen ? String(weight) : "0";
+panel.style.flexBasis = nextOpen ? "0px" : "32px";
+panel.style.minHeight = nextOpen ? `${minH + 32}px` : "32px";
+head.querySelector(".cur-chev").classList.toggle("open", nextOpen);
+setHud(state.motion === "current" ? "面板重排: ~350ms 指数衰减" : state.motion === "snappy" ? "面板重排: 90ms" : "面板重排: 0ms 瞬切");
+});
+const body = document.createElement("div");
+body.className = `cur-body scroll-y ${id === "nav_tree" ? "scroll-both" : ""}`;
+bodyBuilder(body);
+panel.append(head, body);
+return panel;
+};
+stack.appendChild(makePanel("volumes", "磁盘与卷", ICONS.drive, 0.8, 48, data.drives.length, false, (body) => {
+data.drives.forEach(d => {
+const r = document.createElement("div");
+r.className = `cur-drive-row ${state.selectedId === d.id ? "selected" : ""}`;
+r.innerHTML = `
+<span style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${ICONS.drive}</span>
+<div class="cur-drive-meta">
+<div class="cur-drive-top">
+<span class="cur-drive-name" title="${d.label}">${d.label}</span>
+<span class="cur-drive-free">${d.free}</span>
+</div>
+<div class="cur-drive-track"><div class="cur-drive-fill ${d.warn ? "warn" : ""}" style="width:${d.pct}%"></div></div>
+</div>
+`;
+r.addEventListener("click", () => { state.selectedId = d.id; state.selectedLabel = d.label; render(); });
+body.appendChild(r);
+});
+}));
+stack.appendChild(makePanel("nav_tree", "导航", ICONS.folderDuotone, 2.8, 96, null, false, (body) => {
+body.appendChild(renderTreeNodes(data.tree, 0, {
+rowHeightClass: "h-36",
+selectedClass: "selected",
+indentStep: 16,
+showTreeDividers: true,
+inlineDriveBar: false,
+showIndentGuides: false
+}));
+}));
+const visibleFavs = data.favorites.filter(f => !state.removedIds.has(f.id));
+stack.appendChild(makePanel("favorites", "收藏夹", ICONS.starDuotone, 0.8, 48, visibleFavs.length, true, (body) => {
+if (visibleFavs.length === 0) {
+body.innerHTML = `<div class="cur-empty">${ICONS.starDuotone}<span>点击 + 或拖入目录以固定收藏</span></div>`;
+} else {
+visibleFavs.forEach(f => {
+const row = document.createElement("div");
+row.className = "cur-list-row";
+row.innerHTML = `
+<div class="cur-list-btn ${state.selectedId === f.id ? "selected" : ""}" title="${f.label}">
+<span style="display:inline-flex;flex-shrink:0">${ICONS[f.icon] || ICONS.folder}</span>
+<span class="cur-list-label">${f.label}</span>
+</div>
+<button class="cur-x-perm" title="移除收藏">${ICONS.close}</button>
+`;
+row.querySelector(".cur-list-btn").addEventListener("click", () => { state.selectedId = f.id; state.selectedLabel = f.label; render(); });
+row.querySelector(".cur-x-perm").addEventListener("click", (e) => { e.stopPropagation(); state.removedIds.add(f.id); render(); });
+body.appendChild(row);
+});
+}
+}));
+const visibleSf = data.smartFolders.filter(s => !state.removedIds.has(s.id));
+stack.appendChild(makePanel("smart_folders", "智能文件夹", ICONS.filterDuotone, 0.8, 48, visibleSf.length, true, (body) => {
+if (visibleSf.length === 0) {
+body.innerHTML = `<div class="cur-empty">${ICONS.filter}<span>点击 + 保存当前筛选条件</span></div>`;
+} else {
+visibleSf.forEach(s => {
+const row = document.createElement("div");
+row.className = "cur-list-row";
+row.innerHTML = `
+<div class="cur-list-btn ${state.selectedId === s.id ? "selected" : ""}" title="${s.label}">
+<span style="display:inline-flex;flex-shrink:0;color:var(--text-secondary)">${ICONS.filter}</span>
+<span class="cur-list-label">${s.label}</span>
+</div>
+<button class="cur-x-perm" title="删除">${ICONS.close}</button>
+`;
+row.querySelector(".cur-list-btn").addEventListener("click", () => { state.selectedId = s.id; state.selectedLabel = s.label; render(); });
+row.querySelector(".cur-x-perm").addEventListener("click", (e) => { e.stopPropagation(); state.removedIds.add(s.id); render(); });
+body.appendChild(row);
+});
+}
+}));
+sidebar.appendChild(stack);
+}
+function renderUnifiedSidebar(sidebar, data) {
+const v = state.variant;
+const scroll = document.createElement("div");
+scroll.className = `uni-scroll scroll-y ${v === "C" ? "indent-guides-hover" : ""}`;
+const rowHeightClass = v === "C" ? "h-28" : "h-30";
+const selectedClass = v === "B" ? "selected-accent" : "selected";
+const addSection = (key, label, showPlus, contentBuilder) => {
+const open = state.expandedSections[key];
+const head = document.createElement("div");
+head.className = "sec-head";
+head.innerHTML = `
+<span class="sec-head-left">
+${v === "C" ? `<svg class="sec-chev-static ${open ? "open" : ""}" viewBox="0 0 12 12" fill="none"><path d="M4.2 2.5L7.8 6L4.2 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
+<span class="sec-label">${label}</span>
+</span>
+<span class="sec-head-right">
+${showPlus ? `<button class="sec-mini-btn" title="新增">${ICONS.plus}</button>` : ""}
+${v !== "C" ? `<span class="sec-mini-btn">${ICONS.chevron}</span>` : ""}
+</span>
+`;
+if (v !== "C" && open) {
+const sv = head.querySelector(".tree-chev-svg");
+if (sv) sv.classList.add("open");
+}
+const wrap = document.createElement("div");
+wrap.className = "subtree-wrap";
+wrap.dataset.nodeId = `sec_${key}`;
+contentBuilder(wrap);
+if (!open) {
+wrap.style.display = "none";
+wrap.style.height = "0px";
+}
+head.addEventListener("click", () => {
+state.expandedSections[key] = !state.expandedSections[key];
+const nextOpen = state.expandedSections[key];
+if (nextOpen) state.expandedNodes.add(`sec_${key}`);
+else state.expandedNodes.delete(`sec_${key}`);
+const c = head.querySelector("svg");
+if (c) c.classList.toggle("open", nextOpen);
+animateSubtree(wrap, nextOpen);
+});
+scroll.append(head, wrap);
+};
+const addFlatItems = (wrap, items, emptyText, isFilter) => {
+const visible = items.filter(it => !state.removedIds.has(it.id));
+if (visible.length === 0) {
+const em = document.createElement("div");
+em.className = "sec-empty-inline";
+em.textContent = emptyText;
+wrap.appendChild(em);
+return;
+}
+visible.forEach(it => {
+const row = document.createElement("div");
+row.className = `tree-row ${rowHeightClass} ${state.selectedId === it.id ? selectedClass : ""}`;
+row.style.paddingLeft = "12px";
+row.title = it.label;
+row.innerHTML = `
+<span class="tree-icon" style="${isFilter ? "color:var(--text-secondary)" : ""}">${ICONS[it.icon] || ICONS.folder}</span>
+<span class="tree-label">${it.label}</span>
+<button class="tree-hover-action" title="移除">${ICONS.close}</button>
+`;
+row.addEventListener("click", () => { state.selectedId = it.id; state.selectedLabel = it.label; render(); });
+row.querySelector(".tree-hover-action").addEventListener("click", (e) => { e.stopPropagation(); state.removedIds.add(it.id); render(); });
+wrap.appendChild(row);
+});
+};
+addSection("fav", "快速访问与收藏", true, (w) => {
+addFlatItems(w, data.favorites, "拖入目录或点击 + 固定", false);
+});
+addSection("tree", "目录", false, (w) => {
+w.appendChild(renderTreeNodes(data.tree, 0, {
+rowHeightClass,
+selectedClass,
+indentStep: v === "C" ? 14 : 16,
+showTreeDividers: false,
+inlineDriveBar: v === "C" || v === "A",
+showIndentGuides: v === "C"
+}));
+});
+addSection("smart", "智能筛选", true, (w) => {
+addFlatItems(w, data.smartFolders, "暂无已保存筛选", true);
+});
+sidebar.appendChild(scroll);
+if (v === "B") {
+const footer = document.createElement("div");
+footer.className = "storage-footer";
+const fOpen = state.expandedSections.storageFooter;
+footer.innerHTML = `
+<div class="storage-footer-head">
+<span>磁盘空间</span>
+<span>${fOpen ? "收起" : "展开"}</span>
+</div>
+`;
+footer.querySelector(".storage-footer-head").addEventListener("click", () => {
+state.expandedSections.storageFooter = !state.expandedSections.storageFooter;
+render();
+});
+if (fOpen) {
+data.drives.forEach(d => {
+const r = document.createElement("div");
+r.className = `storage-pill-row ${state.selectedId === d.id ? "selected" : ""}`;
+r.title = `${d.label} · 可用 ${d.free}`;
+r.innerHTML = `
+<span style="display:inline-flex;flex-shrink:0">${ICONS.drive}</span>
+<span class="tree-label">${d.label}</span>
+<span class="tree-right-meta">${d.free}</span>
+<span class="compact-drive-bar"><span class="${d.warn ? "warn" : ""}" style="width:${d.pct}%"></span></span>
+`;
+r.addEventListener("click", () => { state.selectedId = d.id; state.selectedLabel = d.label; render(); });
+footer.appendChild(r);
+});
+}
+sidebar.appendChild(footer);
+}
+}
+const VARIANT_INFO = {
+current: {
+title: "现状复现：4 段独立滚动面板栈 + 混用视觉标尺",
+desc: "左侧被切成 4 个带独立滚动条的弹性盒子：标题栏用 13px 深色粗体 + 16px 双色大图标抢戏；导航树 36px 行高、收藏夹 28px 行高且每行常驻 × 按钮、选中态左竖条不统一；点击分组头会触发 ~350ms 兄弟面板联动重排，点击「项目归档」触发 180ms 慢起步长位移。",
+tags: [
+{ text: "4 个独立滚动盒", cls: "warn" },
+{ text: "行高 36px / 28px / 双行卡混用", cls: "warn" },
+{ text: "每行常驻 × 噪点", cls: "warn" },
+{ text: "磁盘区与「此电脑」重复", cls: "warn" }
+]
+},
+A: {
+title: "方案 A：极简连续单滚动流（推荐基线）",
+desc: "整栏收拢为单一连续滚动流，零局部小滚动条、零空区段死白。分组头退居为 11.5px 弱化静音标签（无彩色大图标）；全栏统一 30px 行高与 13px 字号；移除按钮改为悬停显隐；磁盘容量直接以微缩进度条内联到「此电脑」下的盘符行，消除顶部重复区。",
+tags: [
+{ text: "单一连续滚动流", cls: "good" },
+{ text: "全栏统一 30px / 13px", cls: "good" },
+{ text: "静音分组头", cls: "good" },
+{ text: "悬停显隐操作", cls: "good" }
+]
+},
+B: {
+title: "方案 B：主导航单流 + 底部常驻轻量磁盘条",
+desc: "主区域保持干净的连续单滚动流（收藏 → 目录树 → 智能筛选），将高频关注的磁盘余量收到底部固定折叠条中（单行 24px 紧凑展示），既保留全局磁盘容量一眼可见，又不会把顶部的导航树挤下去或打断视觉流。",
+tags: [
+{ text: "连续滚动流", cls: "good" },
+{ text: "磁盘容量底部常驻", cls: "good" },
+{ text: "无重复厚卡片", cls: "good" },
+{ text: "主目录区高度最大化", cls: "good" }
+]
+},
+C: {
+title: "方案 C：高密度专业单轨（窄栏 / 深层目录友好）",
+desc: "面向重度多层级目录管理：全栏统一 28px 高密度行高与 14px 紧凑缩进；分组头保留极轻的常驻静态箭头（彻底消除悬停闪现感）；鼠标悬停侧栏时浮现细缩进参考线，盘符容量内联右对齐，窄栏下截断最少、信息效率最高。",
+tags: [
+{ text: "28px 统一紧凑密度", cls: "good" },
+{ text: "静息箭头零闪烁", cls: "good" },
+{ text: "悬停缩进参考线", cls: "good" },
+{ text: "极窄栏友好", cls: "good" }
+]
+}
+};
+function updateMainPane() {
+const info = VARIANT_INFO[state.variant];
+document.getElementById("mainTitle").textContent = state.selectedLabel || "项目归档";
+document.getElementById("addressBar").innerHTML = `
+<span class="crumb">此电脑</span>
+<span class="crumb-sep">›</span>
+<span class="crumb">工作区 (D:)</span>
+<span class="crumb-sep">›</span>
+<span class="crumb">${state.selectedLabel || "项目归档"}</span>
+`;
+document.getElementById("diagBanner").innerHTML = `
+<div><strong>${info.title}</strong></div>
+<div style="margin-top:4px">${info.desc}</div>
+<div class="diag-tags">${info.tags.map(t => `<span class="diag-tag ${t.cls}">${t.text}</span>`).join("")}</div>
+`;
+const sampleFiles = [
+{ name: "01_设计系统", date: "2026-12-24 14:20", type: "文件夹", size: "", icon: "folder" },
+{ name: "02_交互原型", date: "2026-12-24 11:05", type: "文件夹", size: "", icon: "folder" },
+{ name: "03_图标资源", date: "2026-12-23 19:42", type: "文件夹", size: "", icon: "folder" },
+{ name: "04_动效测试", date: "2026-12-22 16:18", type: "文件夹", size: "", icon: "folder" },
+{ name: "架构说明.md", date: "2026-12-21 09:30", type: "Markdown 文档", size: "18 KB", icon: "documents" },
+{ name: "界面截图对比.png", date: "2026-12-20 21:14", type: "PNG 图像", size: "1,420 KB", icon: "pictures" }
+];
+document.getElementById("fileTableBody").innerHTML = sampleFiles.map(f => `
+<tr>
+<td>${ICONS[f.icon]}<span>${f.name}</span></td>
+<td>${f.date}</td>
+<td>${f.type}</td>
+<td>${f.size}</td>
+</tr>
+`).join("");
+}
+function render() {
+document.documentElement.dataset.theme = state.theme;
+const sidebar = document.getElementById("sidebar");
+sidebar.className = `sidebar ${state.stress === "narrow" ? "narrow" : ""} ${state.motion === "current" ? "motion-current" : ""}`;
+sidebar.innerHTML = "";
+const data = getDataset(state.stress);
+if (state.variant === "current") {
+renderCurrentSidebar(sidebar, data);
+} else {
+renderUnifiedSidebar(sidebar, data);
+}
+updateMainPane();
+document.querySelectorAll("[data-variant]").forEach(btn => {
+const active = btn.dataset.variant === state.variant;
+btn.classList.toggle("active", active && state.variant !== "current");
+btn.classList.toggle("active-warn", active && state.variant === "current");
+});
+document.querySelectorAll("[data-motion]").forEach(btn => {
+const active = btn.dataset.motion === state.motion;
+btn.classList.toggle("active", active && state.motion !== "current");
+btn.classList.toggle("active-warn", active && state.motion === "current");
+});
+document.querySelectorAll("[data-stress]").forEach(btn => {
+btn.classList.toggle("active", btn.dataset.stress === state.stress);
+});
+document.getElementById("btnTheme").textContent = state.theme === "dark" ? "☀ 浅色" : "☾ 深色";
+syncUrl();
+}
+document.querySelectorAll("[data-variant]").forEach(btn => {
+btn.addEventListener("click", () => {
+const next = btn.dataset.variant;
+if (state.variant === "current" && next !== "current" && state.motion === "current") {
+state.motion = "instant";
+} else if (state.variant !== "current" && next === "current") {
+state.motion = "current";
+}
+state.variant = next;
+render();
+});
+});
+document.querySelectorAll("[data-motion]").forEach(btn => {
+btn.addEventListener("click", () => {
+state.motion = btn.dataset.motion;
+render();
+});
+});
+document.querySelectorAll("[data-stress]").forEach(btn => {
+btn.addEventListener("click", () => {
+state.stress = btn.dataset.stress;
+state.removedIds.clear();
+render();
+});
+});
+document.getElementById("btnTheme").addEventListener("click", () => {
+state.theme = state.theme === "dark" ? "light" : "dark";
+render();
+});
+const stepVariant = (dir) => {
+const idx = VARIANTS.indexOf(state.variant);
+state.variant = VARIANTS[(idx + dir + VARIANTS.length) % VARIANTS.length];
+if (state.variant === "current") state.motion = "current";
+else if (state.motion === "current") state.motion = "instant";
+render();
+};
+document.getElementById("btnPrev").addEventListener("click", () => stepVariant(-1));
+document.getElementById("btnNext").addEventListener("click", () => stepVariant(1));
+document.addEventListener("keydown", (e) => {
+const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+if (tag === "input" || tag === "textarea") return;
+if (e.key === "ArrowLeft") stepVariant(-1);
+else if (e.key === "ArrowRight") stepVariant(1);
+});
+render();
+})();
+</script>
+</body>
+</html>
