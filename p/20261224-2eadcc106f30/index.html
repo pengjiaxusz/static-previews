@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UI Preview</title>
+<style>
+  :root {
+    --font-sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+    --radius-outer: 8px;
+    --radius-inner: 4px;
+    --radius-pill: 999px;
+    --transition-fast: 110ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --transition-panel: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-theme="dark"] {
+    --bg-canvas: #14161a;
+    --bg-shell: #1b1e24;
+    --bg-sidebar: #181b20;
+    --bg-card: #22262e;
+    --bg-card-hover: #2a2f3a;
+    --bg-card-selected: rgba(96, 165, 250, 0.14);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --border-selected: rgba(96, 165, 250, 0.55);
+    --overlay-bg: rgba(34, 38, 46, 0.84);
+    --overlay-bg-solid: #232730;
+    --overlay-border: rgba(255, 255, 255, 0.11);
+    --overlay-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --overlay-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+    --island-shadow: 0 20px 44px rgba(0, 0, 0, 0.56), 0 4px 12px rgba(0, 0, 0, 0.35);
+    --text-primary: #f3f5f8;
+    --text-secondary: #a4adbc;
+    --text-muted: #768092;
+    --text-on-accent: #0b1220;
+    --accent: #60a5fa;
+    --accent-hover: #7bb6fc;
+    --accent-soft: rgba(96, 165, 250, 0.15);
+    --accent-soft-hover: rgba(96, 165, 250, 0.24);
+    --accent-border: rgba(96, 165, 250, 0.38);
+    --item-hover: rgba(255, 255, 255, 0.07);
+    --divider: rgba(255, 255, 255, 0.08);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --star-active: #fbbf24;
+    --star-empty: rgba(255, 255, 255, 0.22);
+    --switcher-bg: rgba(18, 21, 27, 0.92);
+    --switcher-border: rgba(255, 255, 255, 0.16);
+  }
+  [data-theme="light"] {
+    --bg-canvas: #eef1f5;
+    --bg-shell: #f8f9fb;
+    --bg-sidebar: #f2f4f8;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f3f6fa;
+    --bg-card-selected: rgba(0, 103, 192, 0.09);
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.15);
+    --border-selected: rgba(0, 103, 192, 0.52);
+    --overlay-bg: rgba(252, 253, 255, 0.88);
+    --overlay-bg-solid: #ffffff;
+    --overlay-border: rgba(15, 23, 42, 0.11);
+    --overlay-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --overlay-shadow: 0 14px 34px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+    --island-shadow: 0 18px 40px rgba(15, 23, 42, 0.18), 0 4px 10px rgba(15, 23, 42, 0.09);
+    --text-primary: #141820;
+    --text-secondary: #525d70;
+    --text-muted: #7c8799;
+    --text-on-accent: #ffffff;
+    --accent: #0067c0;
+    --accent-hover: #0058a6;
+    --accent-soft: rgba(0, 103, 192, 0.10);
+    --accent-soft-hover: rgba(0, 103, 192, 0.16);
+    --accent-border: rgba(0, 103, 192, 0.34);
+    --item-hover: rgba(15, 23, 42, 0.055);
+    --divider: rgba(15, 23, 42, 0.08);
+    --danger: #d13438;
+    --danger-soft: rgba(209, 52, 56, 0.10);
+    --warn: #b45309;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --success: #0f7b55;
+    --success-soft: rgba(16, 185, 129, 0.12);
+    --star-active: #d97706;
+    --star-empty: rgba(15, 23, 42, 0.18);
+    --switcher-bg: rgba(20, 24, 32, 0.92);
+    --switcher-border: rgba(255, 255, 255, 0.16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: var(--font-sans); background: var(--bg-canvas); color: var(--text-primary);
+    font-size: 13px; line-height: 1.4; -webkit-font-smoothing: antialiased;
+  }
+  .app-shell { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg-shell); }
+  .titlebar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 46px; padding: 0 14px; background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-subtle); gap: 12px; flex-shrink: 0;
+  }
+  .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 12px; flex-shrink: 0;
+  }
+  .brand-title { font-weight: 600; font-size: 13px; color: var(--text-primary); white-space: nowrap; }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary);
+    background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 4px 10px;
+  }
+  .breadcrumb span.current { color: var(--text-primary); font-weight: 500; }
+  .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+    border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-card);
+    color: var(--text-primary); font-size: 12px; font-family: inherit; cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+  .tool-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .tool-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .scenario-bar {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--bg-shell); border-bottom: 1px solid var(--border-subtle);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .scenario-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; margin-right: 2px; }
+  .scenario-chip {
+    display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px;
+    border-radius: 5px; border: 1px solid var(--border-subtle); background: var(--bg-card);
+    color: var(--text-secondary); font-size: 12px; font-family: inherit; cursor: pointer;
+    white-space: nowrap; transition: all var(--transition-fast);
+  }
+  .scenario-chip:hover { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-card-hover); }
+  .scenario-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
+  .scenario-hint { margin-left: auto; font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+  .workspace { display: flex; flex: 1; min-height: 0; position: relative; }
+  .sidebar {
+    width: 176px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
+    padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;
+  }
+  .nav-section { font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 8px 10px 4px; letter-spacing: 0.02em; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 5px; font-size: 12.5px; color: var(--text-secondary); cursor: default; }
+  .nav-item.active { background: var(--item-hover); color: var(--text-primary); font-weight: 500; position: relative; }
+  .nav-item.active::before { content: ""; position: absolute; left: 2px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .file-stage {
+    flex: 1; position: relative; padding: 18px 22px 84px; overflow-y: auto;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(96, 165, 250, 0.05), transparent 38%),
+      radial-gradient(circle at 82% 76%, rgba(129, 140, 248, 0.04), transparent 40%),
+      var(--bg-shell);
+  }
+  .stage-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .stage-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .stage-sub { font-size: 12px; color: var(--text-muted); }
+  .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 12px; max-width: 780px; }
+  .file-card {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 14px 10px 12px; border-radius: 8px; background: var(--bg-card);
+    border: 1px solid var(--border-subtle); cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+  .file-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+  .file-card.selected { background: var(--bg-card-selected); border-color: var(--border-selected); }
+  .file-thumb { width: 56px; height: 56px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; position: relative; }
+  .file-thumb.archive { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+  .file-thumb.image { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+  .file-thumb.audio { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+  .file-thumb.folder { background: rgba(250, 204, 21, 0.15); color: #eab308; }
+  .file-ext-badge {
+    position: absolute; bottom: -4px; right: -6px; font-size: 9.5px; font-weight: 700;
+    padding: 1px 5px; border-radius: 4px; background: var(--overlay-bg-solid);
+    border: 1px solid var(--border-strong); color: var(--text-primary); letter-spacing: 0.03em;
+  }
+  .file-name { font-size: 12.5px; font-weight: 500; color: var(--text-primary); text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .file-stars-mini { margin-top: 4px; font-size: 10px; color: var(--star-active); letter-spacing: 1px; }
+  .file-card .check-dot {
+    position: absolute; top: 8px; left: 8px; width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid var(--border-strong); background: transparent;
+    display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity var(--transition-fast);
+  }
+  .file-card:hover .check-dot, .file-card.selected .check-dot { opacity: 1; }
+  .file-card.selected .check-dot { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+  .diag-panel {
+    width: 300px; background: var(--bg-sidebar); border-left: 1px solid var(--border-subtle);
+    padding: 14px 14px 80px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    flex-shrink: 0; transition: width 180ms ease, padding 180ms ease, opacity 150ms ease;
+  }
+  .diag-panel.collapsed { width: 0; padding: 0; border-left: none; overflow: hidden; opacity: 0; }
+  .diag-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px; }
+  .diag-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+  .diag-badge.danger { background: var(--danger-soft); color: var(--danger); }
+  .diag-badge.success { background: var(--success-soft); color: var(--success); }
+  .diag-badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .diag-badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .diag-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .diag-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .kpi-box { background: var(--bg-shell); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px 9px; }
+  .kpi-label { font-size: 10.5px; color: var(--text-muted); margin-bottom: 2px; }
+  .kpi-val { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+  .kpi-val.good { color: var(--success); }
+  .kpi-val.bad { color: var(--danger); }
+  .kpi-val.mid { color: var(--warn); }
+  .principle-list { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+  .principle-row { font-size: 11.8px; color: var(--text-secondary); line-height: 1.45; padding-left: 10px; border-left: 2px solid var(--accent-border); }
+  .principle-row strong { color: var(--text-primary); font-weight: 600; }
+  .log-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; max-height: 120px; overflow-y: auto; }
+  .log-item { font-size: 11.5px; color: var(--text-secondary); background: var(--bg-shell); padding: 5px 8px; border-radius: 4px; border: 1px solid var(--border-subtle); }
+  .log-item b { color: var(--accent); font-weight: 600; }
+  .overlay-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .menu-cluster { position: absolute; pointer-events: auto; display: flex; align-items: flex-start; gap: 8px; animation: menuFadeIn var(--transition-panel) forwards; }
+  @keyframes menuFadeIn { from { opacity: 0; transform: translateY(4px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .menu-column { display: flex; flex-direction: column; gap: 4px; position: relative; }
+  .acrylic-surface {
+    background: var(--overlay-bg); backdrop-filter: blur(22px) saturate(1.0); -webkit-backdrop-filter: blur(22px) saturate(1.0);
+    border: 1px solid var(--overlay-border); box-shadow: var(--overlay-shadow), var(--overlay-top-highlight); border-radius: var(--radius-outer);
+  }
+  .acrylic-island {
+    background: var(--overlay-bg); backdrop-filter: blur(24px) saturate(1.0); -webkit-backdrop-filter: blur(24px) saturate(1.0);
+    border: 1px solid var(--overlay-border); box-shadow: var(--island-shadow), var(--overlay-top-highlight); border-radius: var(--radius-outer);
+  }
+  .micro-strip { height: 48px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: background var(--transition-fast), border-color var(--transition-fast); }
+  .micro-strip:hover, .micro-strip.open { border-color: var(--accent-border); }
+  .strip-thumb { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .strip-thumb.archive { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+  .strip-thumb.image { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .strip-thumb.audio { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+  .strip-thumb.folder { background: rgba(250, 204, 21, 0.16); color: #eab308; }
+  .strip-thumb.multi { background: var(--accent-soft); color: var(--accent); }
+  .strip-info { flex: 1; min-width: 0; }
+  .strip-title { font-size: 12px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .strip-sub { font-size: 10.5px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+  .strip-cat-weak { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+  .strip-btn-subtle {
+    display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px;
+    border-radius: var(--radius-inner); border: 1px solid var(--border-strong); background: var(--item-hover);
+    color: var(--text-primary); font-size: 11px; font-weight: 500; cursor: pointer; flex-shrink: 0; transition: all var(--transition-fast);
+  }
+  .strip-btn-subtle:hover, .strip-btn-subtle.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .action-capsule { padding: 6px 8px; display: flex; align-items: center; gap: 8px; }
+  .capsule-cta {
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px;
+    border-radius: var(--radius-inner); border: none; background: var(--accent); color: var(--text-on-accent);
+    font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; flex-shrink: 0; transition: background var(--transition-fast), transform var(--transition-fast);
+  }
+  .capsule-cta:hover { background: var(--accent-hover); }
+  .capsule-cta:active { transform: scale(0.98); }
+  .capsule-more-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 8px;
+    border-radius: var(--radius-inner); border: 1px solid var(--border-strong); background: var(--item-hover);
+    color: var(--text-primary); font-size: 11.5px; font-weight: 500; font-family: inherit; cursor: pointer; flex-shrink: 0; transition: all var(--transition-fast);
+  }
+  .capsule-more-btn:hover, .capsule-more-btn.open { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .main-menu { width: 248px; padding: 5px; display: flex; flex-direction: column; gap: 1px; max-height: calc(100vh - 156px); overflow-y: auto; }
+  .main-menu.wide { width: 264px; }
+  .quick-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 2px 2px 4px; }
+  .quick-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 2px; border-radius: var(--radius-inner); border: none; background: transparent;
+    color: var(--text-primary); font-family: inherit; cursor: pointer; transition: background var(--transition-fast);
+  }
+  .quick-btn:hover { background: var(--item-hover); }
+  .quick-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+  .quick-btn span { font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+  .quick-btn.danger:hover span { color: var(--danger); }
+  .menu-sep { height: 1px; background: var(--divider); margin: 4px 6px; flex-shrink: 0; }
+  .menu-item {
+    position: relative; display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 5px 8px;
+    border-radius: var(--radius-inner); border: none; background: transparent; color: var(--text-primary);
+    font-size: 12.5px; font-family: inherit; text-align: left; cursor: pointer; width: 100%; transition: background var(--transition-fast);
+  }
+  .menu-item:hover, .menu-item.sub-open { background: var(--item-hover); }
+  .menu-item .m-icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary); flex-shrink: 0; }
+  .menu-item .m-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-item .m-shortcut { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+  .menu-item .m-chevron { color: var(--text-muted); display: inline-flex; align-items: center; flex-shrink: 0; }
+  .promoted-split { display: flex; align-items: stretch; border-radius: var(--radius-inner); background: var(--accent-soft); border: 1px solid var(--accent-border); margin: 2px 0; overflow: hidden; }
+  .promoted-main {
+    flex: 1; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: none; background: transparent;
+    color: var(--text-primary); font-size: 12.5px; font-weight: 600; font-family: inherit; text-align: left; cursor: pointer; min-width: 0; transition: background var(--transition-fast);
+  }
+  .promoted-main:hover { background: var(--accent-soft-hover); }
+  .promoted-main .m-icon { color: var(--accent); width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .promoted-main .m-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .promoted-split-btn {
+    width: 30px; border: none; border-left: 1px solid var(--accent-border); background: transparent;
+    color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition-fast);
+  }
+  .promoted-split-btn:hover, .promoted-split-btn.active { background: var(--accent-soft-hover); }
+  .companion-panel { width: 264px; padding: 12px; display: flex; flex-direction: column; gap: 10px; animation: wingSlideIn var(--transition-panel) forwards; }
+  @keyframes wingSlideIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+  .wing-section-label { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.02em; margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
+  .wing-identity { display: flex; align-items: center; gap: 10px; }
+  .wing-thumb { width: 42px; height: 42px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .wing-thumb.archive { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+  .wing-thumb.image { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .wing-thumb.audio { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+  .wing-thumb.folder { background: rgba(250, 204, 21, 0.16); color: #eab308; }
+  .wing-thumb.multi { background: var(--accent-soft); color: var(--accent); }
+  .wing-id-text { flex: 1; min-width: 0; }
+  .wing-id-title { font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wing-id-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .star-row { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; }
+  .star-btn { border: none; background: transparent; padding: 1px; cursor: pointer; color: var(--star-empty); font-size: 14px; line-height: 1; transition: transform 90ms ease, color 90ms ease; }
+  .star-btn.filled { color: var(--star-active); }
+  .star-btn:hover { transform: scale(1.18); }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .tag-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: var(--item-hover); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+  .tag-pill button { border: none; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 11px; line-height: 1; }
+  .tag-pill button:hover { color: var(--danger); }
+  .tag-add-btn { height: 22px; padding: 0 7px; border-radius: 4px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; }
+  .tag-add-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+  .tag-input-row { display: flex; gap: 4px; margin-top: 6px; }
+  .tag-input { flex: 1; height: 26px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--accent-border); background: var(--bg-shell); color: var(--text-primary); font-size: 11.5px; font-family: inherit; outline: none; }
+  .wing-actions { display: flex; flex-direction: column; gap: 4px; }
+  .wing-primary-cta {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+    border-radius: var(--radius-inner); border: none; background: var(--accent); color: var(--text-on-accent);
+    font-size: 12.5px; font-weight: 600; font-family: inherit; text-align: left; cursor: pointer; transition: background var(--transition-fast);
+  }
+  .wing-primary-cta:hover { background: var(--accent-hover); }
+  .wing-primary-cta .w-sub { display: block; font-size: 10.5px; font-weight: 500; opacity: 0.85; }
+  .wing-action-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px;
+    border-radius: var(--radius-inner); border: none; background: transparent; color: var(--text-primary);
+    font-size: 12.5px; font-family: inherit; text-align: left; cursor: pointer; transition: background var(--transition-fast);
+  }
+  .wing-action-btn:hover { background: var(--item-hover); }
+  .wing-action-btn.soft-accent { background: var(--accent-soft); color: var(--text-primary); font-weight: 500; }
+  .wing-action-btn.soft-accent:hover { background: var(--accent-soft-hover); }
+  .submenu-flyout { width: 212px; padding: 5px; display: flex; flex-direction: column; gap: 1px; animation: wingSlideIn 120ms ease forwards; }
+  .variant-switcher {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
+    display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: var(--radius-pill);
+    background: var(--switcher-bg); border: 1px solid var(--switcher-border);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .sw-arrow { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.08); color: #f3f5f8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition-fast); }
+  .sw-arrow:hover { background: rgba(255, 255, 255, 0.18); }
+  .sw-pills { display: flex; align-items: center; gap: 3px; padding: 0 4px; }
+  .sw-pill { height: 30px; padding: 0 12px; border-radius: var(--radius-pill); border: none; background: transparent; color: #a4adbc; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; white-space: nowrap; transition: all var(--transition-fast); }
+  .sw-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .sw-pill.active { background: #60a5fa; color: #0b1220; font-weight: 700; }
+  .sw-kbd { font-size: 10.5px; color: #8a94a6; padding: 0 8px 0 4px; white-space: nowrap; }
+  .toast {
+    position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-8px); z-index: 100;
+    padding: 8px 14px; border-radius: 6px; background: var(--overlay-bg-solid); border: 1px solid var(--accent-border);
+    box-shadow: var(--overlay-shadow); color: var(--text-primary); font-size: 12.5px;
+    display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  @media (max-width: 960px) { .sidebar { display: none; } .diag-panel { width: 256px; } }
+  @media (max-width: 720px) { .diag-panel { display: none; } .sw-kbd { display: none; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="titlebar">
+    <div class="brand-group">
+      <div class="brand-logo">A</div>
+      <div class="brand-title">App Shell · 右键菜单交互原型</div>
+      <div class="breadcrumb">
+        <span>工作区</span>
+        <span>›</span>
+        <span class="current">示例目录_01</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="tool-btn" id="btnReopenMenu" title="在当前选中文件处重新弹出右键菜单">重新弹出菜单</button>
+      <button class="tool-btn active" id="btnToggleDiag" title="展开/收起右侧行为学诊断面板">行为诊断 HUD</button>
+      <button class="tool-btn" id="btnTheme" title="切换深色 / 浅色亚克力主题">深色主题</button>
+    </div>
+  </header>
+
+  <div class="scenario-bar" id="scenarioBar">
+    <span class="scenario-label">测试场景:</span>
+    <button class="scenario-chip active" data-scenario="single-zip">单选压缩包 (.zip)</button>
+    <button class="scenario-chip" data-scenario="multi-zip">多选 2 个压缩包</button>
+    <button class="scenario-chip" data-scenario="mixed">混合选区 (文件夹 + zip)</button>
+    <button class="scenario-chip" data-scenario="image">图片 (.png)</button>
+    <button class="scenario-chip" data-scenario="audio">音频 (.flac)</button>
+    <button class="scenario-chip" data-scenario="folder">文件夹</button>
+    <span class="scenario-hint">提示：可直接右键任意文件，或按 ← / → 切换方案</span>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="nav-section">快速访问</div>
+      <div class="nav-item active">示例目录_01</div>
+      <div class="nav-item">桌面</div>
+      <div class="nav-item">下载</div>
+      <div class="nav-section">分类视图</div>
+      <div class="nav-item">压缩归档 (2)</div>
+      <div class="nav-item">图片素材 (1)</div>
+      <div class="nav-item">音频轨 (1)</div>
+    </aside>
+
+    <main class="file-stage" id="fileStage">
+      <div class="stage-header">
+        <div>
+          <div class="stage-title">示例目录_01</div>
+          <div class="stage-sub" id="selectionSummary">已选 1 项 · 右键任意卡片体验当前变体的发现路径</div>
+        </div>
+      </div>
+      <div class="file-grid" id="fileGrid"></div>
+    </main>
+
+    <aside class="diag-panel" id="diagPanel">
+      <div class="diag-card" id="diagOverview"></div>
+      <div class="diag-card">
+        <div class="wing-section-label">行为设计学原理拆解</div>
+        <div class="principle-list" id="diagPrinciples"></div>
+      </div>
+      <div class="diag-card">
+        <div class="wing-section-label">
+          <span>交互事件追踪</span>
+          <span id="stepCounter" style="color:var(--accent)">0 次触发</span>
+        </div>
+        <div class="log-list" id="actionLog">
+          <div class="log-item">已就绪：点击菜单中的「解压」或任意操作查看反馈</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay-layer" id="overlayLayer"></div>
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastText"></span></div>
+
+<nav class="variant-switcher" aria-label="原型方案切换">
+  <button class="sw-arrow" id="swPrev" title="上一个方案 (←)">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="sw-pills" id="swPills"></div>
+  <button class="sw-arrow" id="swNext" title="下一个方案 (→)">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <span class="sw-kbd">← / →</span>
+</nav>
+
+<script>
+(() => {
+  const ICONS = {
+    archive: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z"/><path d="M10 4v16"/><path d="M10 8h2"/><path d="M10 12h2"/><path d="M10 16h2"/></svg>',
+    image: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg>',
+    audio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    folder: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>',
+    multi: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/></svg>',
+    cut: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="12" r="2"/><circle cx="11.5" cy="12" r="2"/><path d="M5.7 10.3L11.5 2.5M10.3 10.3L4.5 2.5"/></svg>',
+    copy: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="8" height="9" rx="1.5"/><path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11"/></svg>',
+    rename: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5h10"/><path d="M4.5 9.5L10.8 3.2a1.3 1.3 0 0 1 1.9 1.9L6.4 11.4 4 12l.5-2.5z"/></svg>',
+    link: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l3-3"/><path d="M8.5 4.5l1.3-1.3a2.2 2.2 0 0 1 3.1 3.1L11.6 7.6"/><path d="M7.5 11.5l-1.3 1.3a2.2 2.2 0 0 1-3.1-3.1l1.3-1.3"/></svg>',
+    trash: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11"/><path d="M6 4V2.5h4V4"/><path d="M4.5 4l.6 9.5h5.8L11.5 4"/></svg>',
+    extract: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5"/><path d="M5 7l3 3 3-3"/><path d="M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/></svg>',
+    compress: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M8 2.5v11"/><path d="M6.5 5.5h3M6.5 8.5h3"/></svg>',
+    open: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V10"/><path d="M9.5 2.5h4v4"/><path d="M8 8l5.5-5.5"/></svg>',
+    play: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 3l8 5-8 5V3z"/></svg>',
+    wallpaper: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="9" rx="1.5"/><path d="M5.5 14h5"/><path d="M8 12v2"/></svg>',
+    folderOpen: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5h4.5A1.5 1.5 0 0 1 14 6v5.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5v-7z"/></svg>',
+    tools: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/></svg>',
+    info: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 7v4"/><circle cx="8" cy="5" r="0.5" fill="currentColor"/></svg>',
+    more: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="3.5" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12.5" cy="8" r="1"/></svg>',
+    tag: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.2V3.5a1 1 0 0 1 1-1h4.7l5.3 5.3a1 1 0 0 1 0 1.4l-4.3 4.3a1 1 0 0 1-1.4 0L2.5 8.2z"/><circle cx="6" cy="6" r="0.9" fill="currentColor"/></svg>',
+    chevronRight: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',
+    check: '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.2l2.5 2.5 5-5.2"/></svg>'
+  };
+
+  const FILES = [
+    { id: "zip1", name: "示例归档_01.zip", stem: "示例归档_01", ext: "ZIP", type: "archive", catLabel: "归档", size: "42.8 MB", stars: 4, tags: ["标签 A", "标签 B"] },
+    { id: "zip2", name: "示例归档_02.7z", stem: "示例归档_02", ext: "7Z", type: "archive", catLabel: "归档", size: "118.4 MB", stars: 3, tags: ["标签 C"] },
+    { id: "img1", name: "示例图片_01.png", stem: "示例图片_01", ext: "PNG", type: "image", catLabel: "图片", size: "6.2 MB · 3840×2160", stars: 5, tags: ["标签 A", "标签 D"] },
+    { id: "aud1", name: "示例音频_01.flac", stem: "示例音频_01", ext: "FLAC", type: "audio", catLabel: "音频", size: "31.5 MB · 04:12", stars: 4, tags: ["标签 B"] },
+    { id: "dir1", name: "示例文件夹_01", stem: "示例文件夹_01", ext: "DIR", type: "folder", catLabel: "文件夹", size: "128 项 · 1.4 GB", stars: 3, tags: ["标签 A"] }
+  ];
+
+  const VARIANTS = [
+    {
+      id: "baseline",
+      shortLabel: "现状对照",
+      fullTitle: "现状对照（顶部微缩条 + 悬停伴生面板）",
+      badgeText: "存在发现盲区",
+      badgeType: "danger",
+      summary: "当前基线结构：主菜单保留 16+ 项（含「压缩 ▸」却移除了「解压」），解压被藏在顶部 48dp 微缩文件条悬停后才展开的伴生面板里。",
+      metrics: {
+        mainItems: { val: "16+ 项", cls: "bad" },
+        stepsToExtract: { val: "悬停盲找 → 2~3 步", cls: "bad" },
+        signifier: { val: "弱（像只读标题）", cls: "bad" },
+        misdirection: { val: "高风险", cls: "bad" }
+      },
+      principles: [
+        "<strong>Norman 示能错位：</strong>顶部 48dp 条放缩略图+文件名+星级，心智模型是「只读信息头」，用户不会主动去悬停它找「解压」。",
+        "<strong>动词割裂：</strong>主菜单里有「压缩 ▸」，却没有「解压」，打破对称预期，让用户怀疑软件不支持解压。",
+        "<strong>Hick 视觉噪音：</strong>16+ 项冗长主菜单（拖出文件、内部拖拽、缩略图双入口等）淹没了真正高频的核心操作。"
+      ]
+    },
+    {
+      id: "a",
+      shortLabel: "变体 A · 焦点直达",
+      fullTitle: "变体 A：主动作置顶直达 + 主菜单瘦身",
+      badgeText: "零学习成本 · 推荐",
+      badgeType: "success",
+      summary: "把当前文件类型的第 1 高频专有动作（如压缩包的「智能解压到 <name>/」+ 分裂箭头更多解压）直接置顶到主菜单首区，并将主菜单瘦身至 8 项；顶部条明确收敛为「文件概览 + 打标/评分」整理入口。",
+      metrics: {
+        mainItems: { val: "8 项 (-50%)", cls: "good" },
+        stepsToExtract: { val: "右键即见 · 1 次点击", cls: "good" },
+        signifier: { val: "极强（主区高亮）", cls: "good" },
+        misdirection: { val: "极低", cls: "good" }
+      },
+      principles: [
+        "<strong>Fogg 摩擦度校准：</strong>80% 高频动作（解压/播放/设壁纸）放在视线第一落点，零悬停、1 步直达。",
+        "<strong>压缩/解压对称闭环：</strong>「智能解压」与「压缩 ▸」都在主菜单，符合桌面用户的肌肉记忆。",
+        "<strong>职责彻底解耦：</strong>主菜单管「动作」，顶部条右侧显式按钮「整理 ▸」管「评分与标签」，不再互相藏匿。"
+      ]
+    },
+    {
+      id: "b",
+      shortLabel: "变体 B · 双栏同屏",
+      fullTitle: "变体 B：独立双栏同屏（无隐藏伴生舱）",
+      badgeText: "独立二级思维彻底化",
+      badgeType: "accent",
+      summary: "把「独立二级菜单 + 砍掉主菜单选项」思路贯彻到底：取消顶部伪标题条，右键直接同步展开「左侧极简通用菜单 (6 项)」+「右侧常驻专有伴生舱」，且伴生舱内「专有操作」置顶于评分/标签之上。",
+      metrics: {
+        mainItems: { val: "6 项 (-62%)", cls: "good" },
+        stepsToExtract: { val: "右键即见 · 1 次点击", cls: "good" },
+        signifier: { val: "强（双舱直接呈现）", cls: "good" },
+        misdirection: { val: "极低", cls: "good" }
+      },
+      principles: [
+        "<strong>零隐藏发现成本：</strong>去掉「必须悬停顶栏才出现」的隐藏门控，右键同时出现左通用 + 右专有两块面板。",
+        "<strong>倒置信息层级：</strong>右侧伴生舱把「一键智能解压」实心 CTA 放最顶部，评分与标签降到下半区，动词优先于元数据。",
+        "<strong>极端精简引导视线：</strong>左侧仅 6 项通用动作，眼睛 0.2 秒扫完左侧后自然右移，空间分区形成清晰心智模型。"
+      ]
+    },
+    {
+      id: "c",
+      shortLabel: "变体 C · 顶部动作胶囊",
+      fullTitle: "变体 C：顶部融合动作胶囊 + 极简主菜单",
+      badgeText: "强示能改造顶栏",
+      badgeType: "warn",
+      summary: "保留紧凑的顶部 48dp 空间结构，但彻底打破「只读信息头」错觉：左侧只留小图标与文件名，右侧直接放入 1 个实心主 CTA 按钮（如「智能解压」）+ 1 个带描边的「更多 ▸」按钮，下方主菜单瘦身至 7 项。",
+      metrics: {
+        mainItems: { val: "7 项 (-56%)", cls: "good" },
+        stepsToExtract: { val: "顶栏 CTA · 1 次点击", cls: "good" },
+        signifier: { val: "强（按钮态明确）", cls: "good" },
+        misdirection: { val: "低", cls: "good" }
+      },
+      principles: [
+        "<strong>强按钮示能（Signifier）：</strong>顶部不再是「文字 + 小箭头」，而是实心主按钮「智能解压」+ 描边次按钮「更多 ▸」，一眼可知可点。",
+        "<strong>单列紧凑不占宽屏：</strong>默认不占双栏宽度，小窗口/靠右边缘右键时比双栏更从容；需要更多解压方式或标签时点「更多 ▸」。",
+        "<strong>单一强调色预算：</strong>整个菜单严格仅 1 处主强调色填充，视觉重心天然锁定在核心专有动作上。"
+      ]
+    }
+  ];
+
+  let state = {
+    variantId: "baseline",
+    theme: "dark",
+    selectedIds: ["zip1"],
+    menuOpen: true,
+    menuPos: { x: 260, y: 150 },
+    wingOpen: false,
+    submenuOpen: null,
+    addingTag: false,
+    diagOpen: true,
+    actionCount: 0
+  };
+
+  function initFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const qv = params.get("variant");
+    const hm = location.hash.match(/v=([a-z]+)/i);
+    const cand = (qv || (hm && hm[1]) || "").toLowerCase();
+    if (VARIANTS.some(v => v.id === cand)) {
+      state.variantId = cand;
+    }
+  }
+
+  function syncUrl() {
+    const url = new URL(location.href);
+    url.searchParams.set("variant", state.variantId);
+    url.hash = "";
+    history.replaceState(null, "", url.toString());
+  }
+
+  function getSelectedFiles() { return FILES.filter(f => state.selectedIds.includes(f.id)); }
+
+  function getSelectionContext() {
+    const items = getSelectedFiles();
+    if (!items.length) return null;
+    const archives = items.filter(f => f.type === "archive");
+    const isSingle = items.length === 1;
+    const primary = items[0];
+    let title = primary.name, meta = `${primary.ext} · ${primary.size}`, thumbType = primary.type, catLabel = primary.catLabel;
+    if (!isSingle) {
+      thumbType = archives.length === items.length ? "archive" : "multi";
+      title = archives.length === items.length ? `已选 ${items.length} 个压缩归档` : `已选 ${items.length} 项混合文件`;
+      meta = items.map(i => i.ext).join(" + ");
+      catLabel = archives.length === items.length ? "批量归档" : "混合选区";
+    }
+    let specialActions = [], specialSectionTitle = `${catLabel}专有操作`;
+    if (isSingle && primary.type === "archive") {
+      specialActions = [
+        { id: "smart-extract", label: `智能解压到 ${primary.stem}/`, shortCta: "智能解压", icon: "extract", primary: true },
+        { id: "extract-here", label: "解压到当前文件夹", icon: "extract" },
+        { id: "extract-to", label: "解压到指定文件夹…", icon: "folderOpen" }
+      ];
+    } else if (!isSingle && archives.length === items.length) {
+      specialActions = [
+        { id: "batch-smart-extract", label: `批量智能解压 (${archives.length} 个)`, shortCta: `批量解压(${archives.length})`, icon: "extract", primary: true },
+        { id: "batch-extract-to", label: `批量解压到指定文件夹… (${archives.length} 个)`, icon: "folderOpen" }
+      ];
+    } else if (!isSingle && archives.length === 1) {
+      const a = archives[0];
+      specialActions = [
+        { id: "smart-extract", label: `智能解压到 ${a.stem}/`, shortCta: "智能解压", icon: "extract", primary: true },
+        { id: "extract-to", label: "解压到指定文件夹…", icon: "folderOpen" }
+      ];
+      specialSectionTitle = "归档专有操作";
+    } else if (isSingle && primary.type === "image") {
+      specialActions = [{ id: "set-wallpaper", label: "设为桌面壁纸", shortCta: "设为壁纸", icon: "wallpaper", primary: true }];
+    } else if (isSingle && primary.type === "audio") {
+      specialActions = [
+        { id: "play-bg", label: "后台播放器立即播放", shortCta: "立即播放", icon: "play", primary: true },
+        { id: "add-playlist", label: "加入播放列表", icon: "audio" }
+      ];
+    } else if (isSingle && primary.type === "folder") {
+      specialActions = [
+        { id: "flat-expand", label: "扁平穿透展开此文件夹", shortCta: "扁平展开", icon: "folderOpen", primary: true },
+        { id: "set-default-dir", label: "设为默认文件夹", icon: "tools" }
+      ];
+    }
+    return { items, isSingle, primary, title, meta, thumbType, catLabel, specialActions, specialSectionTitle };
+  }
+
+  let toastTimer = null;
+  function triggerAction(label, closeMenu = true) {
+    state.actionCount += 1;
+    const toast = document.getElementById("toast");
+    document.getElementById("toastText").textContent = `已触发：${label}`;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    const log = document.getElementById("actionLog");
+    const v = VARIANTS.find(x => x.id === state.variantId);
+    const el = document.createElement("div");
+    el.className = "log-item";
+    el.innerHTML = `<b>[${v.shortLabel}]</b> ${escapeHtml(label)}`;
+    log.prepend(el);
+    while (log.children.length > 8) log.removeChild(log.lastChild);
+    document.getElementById("stepCounter").textContent = `${state.actionCount} 次触发`;
+    if (closeMenu) { state.menuOpen = false; state.wingOpen = false; state.submenuOpen = null; renderOverlay(); }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+  }
+
+  function renderFileGrid() {
+    const grid = document.getElementById("fileGrid");
+    grid.innerHTML = FILES.map(f => {
+      const selected = state.selectedIds.includes(f.id);
+      const starsStr = "★".repeat(f.stars) + "☆".repeat(5 - f.stars);
+      return `
+        <div class="file-card ${selected ? "selected" : ""}" data-id="${f.id}">
+          <div class="check-dot">${selected ? ICONS.check : ""}</div>
+          <div class="file-thumb ${f.type}">${ICONS[f.type]}<span class="file-ext-badge">${f.ext}</span></div>
+          <div class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+          <div class="file-meta">${escapeHtml(f.size)}</div>
+          <div class="file-stars-mini">${starsStr}</div>
+        </div>
+      `;
+    }).join("");
+
+    const sel = getSelectedFiles();
+    document.getElementById("selectionSummary").textContent = `已选 ${sel.length} 项（${sel.map(f => f.name).join("、")}） · 右键任意卡片测试菜单`;
+
+    grid.querySelectorAll(".file-card").forEach(card => {
+      card.addEventListener("click", e => {
+        e.stopPropagation();
+        const id = card.dataset.id;
+        if (e.ctrlKey || e.metaKey) {
+          if (state.selectedIds.includes(id) && state.selectedIds.length > 1) state.selectedIds = state.selectedIds.filter(x => x !== id);
+          else if (!state.selectedIds.includes(id)) state.selectedIds.push(id);
+        } else { state.selectedIds = [id]; }
+        state.menuOpen = false; state.wingOpen = false; state.submenuOpen = null;
+        renderFileGrid(); renderOverlay();
+      });
+      card.addEventListener("contextmenu", e => {
+        e.preventDefault(); e.stopPropagation();
+        const id = card.dataset.id;
+        if (!state.selectedIds.includes(id)) { state.selectedIds = [id]; renderFileGrid(); }
+        openMenuAt(e.clientX, e.clientY);
+      });
+    });
+  }
+
+  function openMenuAt(x, y) {
+    state.menuOpen = true; state.wingOpen = state.variantId === "b"; state.submenuOpen = null; state.addingTag = false;
+    const totalWidth = state.variantId === "b" ? 530 : 300;
+    const maxX = Math.max(16, window.innerWidth - totalWidth - (state.diagOpen ? 310 : 20));
+    const maxY = Math.max(96, window.innerHeight - 440);
+    state.menuPos = { x: Math.min(Math.max(16, x), maxX), y: Math.min(Math.max(96, y), maxY) };
+    renderOverlay();
+  }
+
+  function openMenuNearSelected() {
+    const card = document.querySelector(`.file-card[data-id="${state.selectedIds[0]}"]`);
+    if (card) { const r = card.getBoundingClientRect(); openMenuAt(r.left + 70, r.top + 38); }
+    else openMenuAt(220, 150);
+  }
+
+  function renderDiagnostics() {
+    const v = VARIANTS.find(x => x.id === state.variantId);
+    document.getElementById("diagOverview").innerHTML = `
+      <span class="diag-badge ${v.badgeType}">${v.badgeText}</span>
+      <div class="diag-title">${v.fullTitle}</div>
+      <div class="diag-desc">${v.summary}</div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">主菜单条目数</div><div class="kpi-val ${v.metrics.mainItems.cls}">${v.metrics.mainItems.val}</div></div>
+        <div class="kpi-box"><div class="kpi-label">找到「解压」成本</div><div class="kpi-val ${v.metrics.stepsToExtract.cls}">${v.metrics.stepsToExtract.val}</div></div>
+        <div class="kpi-box"><div class="kpi-label">示能清晰度</div><div class="kpi-val ${v.metrics.signifier.cls}">${v.metrics.signifier.val}</div></div>
+        <div class="kpi-box"><div class="kpi-label">行为误导风险</div><div class="kpi-val ${v.metrics.misdirection.cls}">${v.metrics.misdirection.val}</div></div>
+      </div>
+    `;
+    document.getElementById("diagPrinciples").innerHTML = v.principles.map(p => `<div class="principle-row">${p}</div>`).join("");
+  }
+
+  function renderSwitcher() {
+    const pills = document.getElementById("swPills");
+    pills.innerHTML = VARIANTS.map(v => `<button class="sw-pill ${v.id === state.variantId ? "active" : ""}" data-vid="${v.id}">${v.shortLabel}</button>`).join("");
+    pills.querySelectorAll(".sw-pill").forEach(btn => btn.addEventListener("click", () => selectVariant(btn.dataset.vid)));
+  }
+
+  function selectVariant(vid) {
+    if (state.variantId === vid) return;
+    state.variantId = vid; state.submenuOpen = null; state.addingTag = false; state.wingOpen = (vid === "b");
+    syncUrl(); renderSwitcher(); renderDiagnostics();
+    if (state.menuOpen) openMenuNearSelected(); else renderOverlay();
+  }
+
+  function stepVariant(delta) {
+    const idx = VARIANTS.findIndex(v => v.id === state.variantId);
+    selectVariant(VARIANTS[(idx + delta + VARIANTS.length) % VARIANTS.length].id);
+  }
+
+  function renderQuickBar() {
+    return `
+      <div class="quick-bar">
+        <button class="quick-btn" data-act="剪切 (Ctrl+X)">${ICONS.cut}<span>剪切</span></button>
+        <button class="quick-btn" data-act="复制 (Ctrl+C)">${ICONS.copy}<span>复制</span></button>
+        <button class="quick-btn" data-act="重命名 (F2)">${ICONS.rename}<span>重命名</span></button>
+        <button class="quick-btn" data-act="复制路径 (Ctrl+Alt+C)">${ICONS.link}<span>路径</span></button>
+        <button class="quick-btn danger" data-act="删除 (Delete)">${ICONS.trash}<span>删除</span></button>
+      </div>
+    `;
+  }
+
+  function renderMenuItem({ icon, label, shortcut, submenu, act }) {
+    const isSubOpen = submenu && state.submenuOpen === submenu;
+    return `
+      <button class="menu-item ${isSubOpen ? "sub-open" : ""}" ${act ? `data-act="${escapeHtml(act)}"` : ""} ${submenu ? `data-submenu="${submenu}"` : ""}>
+        <span class="m-icon">${ICONS[icon] || ICONS.more}</span>
+        <span class="m-label">${escapeHtml(label)}</span>
+        ${shortcut ? `<span class="m-shortcut">${shortcut}</span>` : ""}
+        ${submenu ? `<span class="m-chevron">${ICONS.chevronRight}</span>` : ""}
+      </button>
+    `;
+  }
+
+  function renderCompanionPanel(ctx, mode) {
+    const primary = ctx.primary;
+    const starsHtml = [1, 2, 3, 4, 5].map(n => `<button class="star-btn ${n <= primary.stars ? "filled" : ""}" data-star="${n}" title="${n} 星">★</button>`).join("");
+    const tagsHtml = primary.tags.map((t, idx) => `<span class="tag-pill">${escapeHtml(t)} <button data-rm-tag="${idx}" title="移除标签">×</button></span>`).join("");
+    const identityBlock = `
+      <div class="wing-identity">
+        <div class="wing-thumb ${ctx.thumbType}">${ICONS[ctx.thumbType]}</div>
+        <div class="wing-id-text">
+          <div class="wing-id-title" title="${escapeHtml(ctx.title)}">${escapeHtml(ctx.title)}</div>
+          <div class="wing-id-meta">${escapeHtml(ctx.meta)}</div>
+          ${ctx.isSingle ? `<div class="star-row">${starsHtml}</div>` : `<div class="wing-id-meta" style="color:var(--accent)">批量评分与标签同步</div>`}
+        </div>
+      </div>
+    `;
+    const tagsBlock = `
+      <div>
+        <div class="wing-section-label"><span>标签 (${primary.tags.length})</span></div>
+        <div class="tag-list">${tagsHtml}<button class="tag-add-btn" id="btnAddTag">+ 添加标签</button></div>
+        ${state.addingTag ? `<div class="tag-input-row"><input class="tag-input" id="tagInput" placeholder="输入标签按回车…" /></div>` : ""}
+      </div>
+    `;
+    const actionsBlockBaseline = ctx.specialActions.length ? `
+      <div>
+        <div class="wing-section-label"><span>${escapeHtml(ctx.specialSectionTitle)}</span></div>
+        <div class="wing-actions">
+          ${ctx.specialActions.map((a, i) => `
+            <button class="wing-action-btn ${i === 0 ? "soft-accent" : ""}" data-act="${escapeHtml(a.label)}">
+              <span class="m-icon" style="color:var(--accent)">${ICONS[a.icon] || ICONS.extract}</span>
+              <span>${escapeHtml(a.label)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+    const actionsBlockVariantB = ctx.specialActions.length ? `
+      <div>
+        <div class="wing-section-label"><span>${escapeHtml(ctx.specialSectionTitle)}</span><span style="color:var(--accent)">高频直达</span></div>
+        <div class="wing-actions">
+          ${ctx.specialActions.map((a, i) => i === 0 ? `
+            <button class="wing-primary-cta" data-act="${escapeHtml(a.label)}">
+              <span style="display:inline-flex">${ICONS[a.icon] || ICONS.extract}</span>
+              <div><div>${escapeHtml(a.label)}</div><span class="w-sub">一键执行 · 无需二级确认</span></div>
+            </button>
+          ` : `
+            <button class="wing-action-btn" data-act="${escapeHtml(a.label)}">
+              <span class="m-icon" style="color:var(--text-secondary)">${ICONS[a.icon] || ICONS.extract}</span>
+              <span>${escapeHtml(a.label)}</span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    if (mode === "b") return `<div class="companion-panel acrylic-island" id="companionPanel">${actionsBlockVariantB}${ctx.specialActions.length ? '<div class="menu-sep" style="margin:2px 0"></div>' : ""}${identityBlock}<div class="menu-sep" style="margin:2px 0"></div>${tagsBlock}</div>`;
+    if (mode === "a-meta") return `<div class="companion-panel acrylic-island" id="companionPanel"><div class="wing-section-label"><span>文件属性与整理</span></div>${identityBlock}<div class="menu-sep" style="margin:2px 0"></div>${tagsBlock}</div>`;
+    if (mode === "c-more") return `<div class="companion-panel acrylic-island" id="companionPanel">${actionsBlockBaseline}${ctx.specialActions.length ? '<div class="menu-sep" style="margin:2px 0"></div>' : ""}${identityBlock}<div class="menu-sep" style="margin:2px 0"></div>${tagsBlock}</div>`;
+    return `<div class="companion-panel acrylic-island" id="companionPanel">${identityBlock}<div class="menu-sep" style="margin:2px 0"></div>${tagsBlock}${ctx.specialActions.length ? '<div class="menu-sep" style="margin:2px 0"></div>' + actionsBlockBaseline : ""}</div>`;
+  }
+
+  function renderSubmenuFlyout(ctx) {
+    if (!state.submenuOpen) return "";
+    let items = [];
+    if (state.submenuOpen === "extract") items = ctx.specialActions.map(a => ({ icon: a.icon, label: a.label, act: a.label }));
+    else if (state.submenuOpen === "compress") items = [{ icon: "compress", label: `快速压缩为 ${ctx.primary.stem}.zip`, act: `快速压缩为 ${ctx.primary.stem}.zip` }, { icon: "compress", label: "添加到压缩包…", act: "添加到压缩包…" }];
+    else if (state.submenuOpen === "organize") items = [
+      { icon: "open", label: "拖出文件 (OLE 拖拽)", act: "拖出文件" },
+      { icon: "open", label: "共享 / 批量导出", act: "共享 / 批量导出" },
+      { icon: "folderOpen", label: "内部拖拽移动", act: "内部拖拽移动" },
+      { icon: "image", label: "生成 / 重建缩略图", act: "重新生成缩略图" },
+      { icon: "tools", label: "隐私保护设置", act: "隐私保护设置" },
+      { icon: "info", label: "查看文件占用情况", act: "查看文件占用情况" }
+    ];
+    return items.length ? `<div class="submenu-flyout acrylic-surface" id="submenuFlyout">${items.map(it => renderMenuItem(it)).join("")}</div>` : "";
+  }
+
+  function renderOverlay() {
+    const layer = document.getElementById("overlayLayer");
+    if (!state.menuOpen) { layer.innerHTML = ""; return; }
+    const ctx = getSelectionContext();
+    if (!ctx) return;
+    const vId = state.variantId;
+    const starsStr = ctx.isSingle ? ("★".repeat(ctx.primary.stars) + "☆".repeat(5 - ctx.primary.stars)) : `${ctx.items.length} 个项目`;
+    let topStripHtml = "", mainItemsHtml = "", rightPanelHtml = "";
+
+    if (vId === "baseline") {
+      topStripHtml = `
+        <div class="micro-strip acrylic-surface ${state.wingOpen ? "open" : ""}" id="topMicroStrip" title="悬停或点击展开右侧伴生面板">
+          <div class="strip-thumb ${ctx.thumbType}">${ICONS[ctx.thumbType]}</div>
+          <div class="strip-info"><div class="strip-title">${escapeHtml(ctx.title)}</div><div class="strip-sub"><span>${starsStr}</span></div></div>
+          <div class="strip-cat-weak"><span>${escapeHtml(ctx.catLabel)}</span>${ICONS.chevronRight}</div>
+        </div>
+      `;
+      mainItemsHtml = `
+        ${renderQuickBar()}<div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "open", label: "打开", shortcut: "Enter", act: "打开" })}
+        ${renderMenuItem({ icon: "open", label: "用系统默认程序打开", act: "用系统默认程序打开" })}
+        ${renderMenuItem({ icon: "tools", label: "打开方式…", act: "打开方式…" })}
+        ${renderMenuItem({ icon: "tools", label: `始终用内置查看器打开 (.${ctx.primary.ext.toLowerCase()})`, act: "切换默认打开策略" })}
+        ${renderMenuItem({ icon: "compress", label: "压缩", submenu: "compress" })}
+        ${renderMenuItem({ icon: "info", label: "对比…", act: "对比…" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "open", label: "拖出文件", act: "拖出文件" })}
+        ${renderMenuItem({ icon: "open", label: "共享 / 批量导出", act: "共享 / 批量导出" })}
+        ${renderMenuItem({ icon: "folderOpen", label: "内部拖拽移动", act: "内部拖拽移动" })}
+        ${renderMenuItem({ icon: "image", label: "生成缩略图", act: "生成缩略图" })}
+        ${renderMenuItem({ icon: "image", label: "重新生成缩略图", act: "重新生成缩略图" })}
+        ${renderMenuItem({ icon: "tools", label: "隐私保护", act: "隐私保护" })}
+        ${renderMenuItem({ icon: "folderOpen", label: "在资源管理器中打开", act: "在资源管理器中打开" })}
+        ${renderMenuItem({ icon: "info", label: "查看文件占用情况", act: "查看文件占用情况" })}
+        ${renderMenuItem({ icon: "info", label: "属性", shortcut: "Alt+Enter", act: "属性" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "more", label: "显示更多选项", act: "显示更多选项" })}
+      `;
+      if (state.wingOpen) rightPanelHtml = renderCompanionPanel(ctx, "baseline");
+      else if (state.submenuOpen) rightPanelHtml = renderSubmenuFlyout(ctx);
+    } else if (vId === "a") {
+      topStripHtml = `
+        <div class="micro-strip acrylic-surface ${state.wingOpen ? "open" : ""}" id="topMicroStrip">
+          <div class="strip-thumb ${ctx.thumbType}">${ICONS[ctx.thumbType]}</div>
+          <div class="strip-info"><div class="strip-title">${escapeHtml(ctx.title)}</div><div class="strip-sub"><span>${starsStr}</span> · <span>${ctx.primary.tags.length} 标签</span></div></div>
+          <button class="strip-btn-subtle ${state.wingOpen ? "active" : ""}" id="btnOpenMetaWing">${ICONS.tag}<span>整理</span>${ICONS.chevronRight}</button>
+        </div>
+      `;
+      const firstAct = ctx.specialActions[0];
+      const promotedHtml = firstAct ? `
+        <div class="promoted-split">
+          <button class="promoted-main" data-act="${escapeHtml(firstAct.label)}"><span class="m-icon">${ICONS[firstAct.icon] || ICONS.extract}</span><span class="m-label">${escapeHtml(firstAct.label)}</span></button>
+          ${ctx.specialActions.length > 1 ? `<button class="promoted-split-btn ${state.submenuOpen === "extract" ? "active" : ""}" data-submenu="extract" title="更多专有选项">${ICONS.chevronRight}</button>` : ""}
+        </div>
+      ` : "";
+      mainItemsHtml = `
+        ${renderQuickBar()}<div class="menu-sep"></div>
+        ${promotedHtml}
+        ${renderMenuItem({ icon: "open", label: "打开", shortcut: "Enter", act: "打开" })}
+        ${renderMenuItem({ icon: "tools", label: "打开方式…", act: "打开方式…" })}
+        ${renderMenuItem({ icon: "compress", label: "压缩", submenu: "compress" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "tools", label: "更多整理与工具", submenu: "organize" })}
+        ${renderMenuItem({ icon: "folderOpen", label: "在资源管理器中打开", act: "在资源管理器中打开" })}
+        ${renderMenuItem({ icon: "info", label: "属性", shortcut: "Alt+Enter", act: "属性" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "more", label: "显示更多选项", act: "显示更多选项" })}
+      `;
+      if (state.submenuOpen) rightPanelHtml = renderSubmenuFlyout(ctx);
+      else if (state.wingOpen) rightPanelHtml = renderCompanionPanel(ctx, "a-meta");
+    } else if (vId === "b") {
+      mainItemsHtml = `
+        ${renderQuickBar()}<div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "open", label: "打开", shortcut: "Enter", act: "打开" })}
+        ${renderMenuItem({ icon: "tools", label: "打开方式…", act: "打开方式…" })}
+        ${renderMenuItem({ icon: "compress", label: "压缩", submenu: "compress" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "tools", label: "更多整理与工具", submenu: "organize" })}
+        ${renderMenuItem({ icon: "folderOpen", label: "在资源管理器中打开", act: "在资源管理器中打开" })}
+        ${renderMenuItem({ icon: "info", label: "属性", shortcut: "Alt+Enter", act: "属性" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "more", label: "显示更多选项", act: "显示更多选项" })}
+      `;
+      rightPanelHtml = state.submenuOpen ? renderSubmenuFlyout(ctx) : renderCompanionPanel(ctx, "b");
+    } else if (vId === "c") {
+      const firstAct = ctx.specialActions[0];
+      topStripHtml = `
+        <div class="action-capsule acrylic-surface">
+          <div class="strip-thumb ${ctx.thumbType}">${ICONS[ctx.thumbType]}</div>
+          <div class="strip-info"><div class="strip-title">${escapeHtml(ctx.title)}</div><div class="strip-sub">${escapeHtml(ctx.catLabel)} · ${starsStr}</div></div>
+          ${firstAct ? `<button class="capsule-cta" data-act="${escapeHtml(firstAct.label)}" title="${escapeHtml(firstAct.label)}">${ICONS[firstAct.icon] || ICONS.extract}<span>${escapeHtml(firstAct.shortCta || firstAct.label)}</span></button>` : ""}
+          <button class="capsule-more-btn ${state.wingOpen ? "open" : ""}" id="btnCapsuleMore" title="展开更多专有选项、评分与标签"><span>更多</span>${ICONS.chevronRight}</button>
+        </div>
+      `;
+      mainItemsHtml = `
+        ${renderQuickBar()}<div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "open", label: "打开", shortcut: "Enter", act: "打开" })}
+        ${renderMenuItem({ icon: "tools", label: "打开方式…", act: "打开方式…" })}
+        ${renderMenuItem({ icon: "compress", label: "压缩", submenu: "compress" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "tools", label: "更多整理与工具", submenu: "organize" })}
+        ${renderMenuItem({ icon: "folderOpen", label: "在资源管理器中打开", act: "在资源管理器中打开" })}
+        ${renderMenuItem({ icon: "info", label: "属性", shortcut: "Alt+Enter", act: "属性" })}
+        <div class="menu-sep"></div>
+        ${renderMenuItem({ icon: "more", label: "显示更多选项", act: "显示更多选项" })}
+      `;
+      if (state.submenuOpen) rightPanelHtml = renderSubmenuFlyout(ctx);
+      else if (state.wingOpen) rightPanelHtml = renderCompanionPanel(ctx, "c-more");
+    }
+
+    layer.innerHTML = `
+      <div class="menu-cluster" id="menuCluster" style="left:${state.menuPos.x}px; top:${state.menuPos.y}px;">
+        <div class="menu-column">${topStripHtml}<div class="main-menu ${vId === "c" ? "wide" : ""} acrylic-surface">${mainItemsHtml}</div></div>
+        ${rightPanelHtml}
+      </div>
+    `;
+    bindOverlayEvents(ctx);
+  }
+
+  function bindOverlayEvents(ctx) {
+    const cluster = document.getElementById("menuCluster");
+    if (!cluster) return;
+    cluster.addEventListener("click", e => e.stopPropagation());
+    cluster.querySelectorAll("[data-act]").forEach(btn => btn.addEventListener("click", () => triggerAction(btn.dataset.act, true)));
+    cluster.querySelectorAll("[data-submenu]").forEach(btn => {
+      const sub = btn.dataset.submenu;
+      btn.addEventListener("mouseenter", () => { if (state.submenuOpen !== sub) { state.submenuOpen = sub; if (state.variantId === "baseline") state.wingOpen = false; renderOverlay(); } });
+      btn.addEventListener("click", () => { state.submenuOpen = state.submenuOpen === sub ? null : sub; renderOverlay(); });
+    });
+    if (state.variantId === "baseline") {
+      const strip = document.getElementById("topMicroStrip");
+      if (strip) {
+        strip.addEventListener("mouseenter", () => { if (!state.wingOpen) { state.wingOpen = true; state.submenuOpen = null; renderOverlay(); } });
+        strip.addEventListener("click", () => { state.wingOpen = !state.wingOpen; state.submenuOpen = null; renderOverlay(); });
+      }
+    }
+    const btnMeta = document.getElementById("btnOpenMetaWing");
+    if (btnMeta) btnMeta.addEventListener("click", () => { state.wingOpen = !state.wingOpen; state.submenuOpen = null; renderOverlay(); });
+    const btnCapMore = document.getElementById("btnCapsuleMore");
+    if (btnCapMore) btnCapMore.addEventListener("click", () => { state.wingOpen = !state.wingOpen; state.submenuOpen = null; renderOverlay(); });
+    cluster.querySelectorAll("[data-star]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = Number(btn.dataset.star);
+        ctx.primary.stars = ctx.primary.stars === val ? 0 : val;
+        renderFileGrid(); renderOverlay(); triggerAction(`已将「${ctx.primary.name}」评为 ${ctx.primary.stars} 星`, false);
+      });
+    });
+    cluster.querySelectorAll("[data-rm-tag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const removed = ctx.primary.tags.splice(Number(btn.dataset.rmTag), 1)[0];
+        renderOverlay(); triggerAction(`已移除标签「${removed}」`, false);
+      });
+    });
+    const btnAddTag = document.getElementById("btnAddTag");
+    if (btnAddTag) btnAddTag.addEventListener("click", () => { state.addingTag = true; renderOverlay(); const inp = document.getElementById("tagInput"); if (inp) inp.focus(); });
+    const tagInput = document.getElementById("tagInput");
+    if (tagInput) {
+      tagInput.addEventListener("keydown", e => {
+        e.stopPropagation();
+        if (e.key === "Enter" && tagInput.value.trim()) { const t = tagInput.value.trim(); ctx.primary.tags.push(t); state.addingTag = false; renderOverlay(); triggerAction(`已添加标签「${t}」`, false); }
+        else if (e.key === "Escape") { state.addingTag = false; renderOverlay(); }
+      });
+    }
+  }
+
+  const SCENARIOS = { "single-zip": ["zip1"], "multi-zip": ["zip1", "zip2"], "mixed": ["dir1", "zip1"], "image": ["img1"], "audio": ["aud1"], "folder": ["dir1"] };
+  document.getElementById("scenarioBar").addEventListener("click", e => {
+    const chip = e.target.closest(".scenario-chip");
+    if (!chip) return;
+    document.querySelectorAll(".scenario-chip").forEach(c => c.classList.toggle("active", c === chip));
+    state.selectedIds = [...SCENARIOS[chip.dataset.scenario]];
+    renderFileGrid(); openMenuNearSelected();
+  });
+  document.getElementById("btnReopenMenu").addEventListener("click", e => { e.stopPropagation(); openMenuNearSelected(); });
+  document.getElementById("btnToggleDiag").addEventListener("click", e => { state.diagOpen = !state.diagOpen; e.currentTarget.classList.toggle("active", state.diagOpen); document.getElementById("diagPanel").classList.toggle("collapsed", !state.diagOpen); });
+  document.getElementById("btnTheme").addEventListener("click", e => { state.theme = state.theme === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", state.theme); e.currentTarget.textContent = state.theme === "dark" ? "深色主题" : "浅色主题"; });
+  document.getElementById("swPrev").addEventListener("click", () => stepVariant(-1));
+  document.getElementById("swNext").addEventListener("click", () => stepVariant(1));
+  document.getElementById("fileStage").addEventListener("click", () => { if (state.menuOpen) { state.menuOpen = false; state.wingOpen = false; state.submenuOpen = null; renderOverlay(); } });
+  window.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); stepVariant(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); stepVariant(1); }
+    else if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; state.wingOpen = false; state.submenuOpen = null; renderOverlay(); }
+  });
+
+  initFromUrl(); renderFileGrid(); renderSwitcher(); renderDiagnostics();
+  requestAnimationFrame(() => openMenuNearSelected());
+})();
+</script>
+</body>
+</html>
