@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dunting · 多图任意角度分割条交互原型</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --panel: #1a1d24;
+      --panel-2: #222630;
+      --border: #2e3442;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #4c9aff;
+      --accent-soft: rgba(76, 154, 255, 0.16);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+    .app {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .header .sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    #wipe-canvas {
+      width: 100%;
+      height: 460px;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #wipe-canvas.is-dragging { cursor: grabbing; }
+    .hint-bar {
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.24);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .group-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .seg button:hover { background: rgba(255, 255, 255, 0.06); }
+    .seg button.is-active {
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 600;
+    }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .chip:hover { border-color: #4b5568; }
+    .chip.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #a9d1ff;
+      font-weight: 600;
+    }
+    .btn-tonal {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .btn-tonal:hover { background: #2c313d; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .angle-pill {
+      min-width: 56px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .pair-row { display: none; }
+    .pair-row.is-visible { display: flex; }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    @media (max-width: 600px) {
+      #wipe-canvas { height: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>多图任意角度分割条 · 交互原型</h1>
+      <span class="sub">Dunting / unbound-ui · L5 叠层对比方案验证</span>
+    </div>
+
+    <div class="stage-card">
+      <canvas id="wipe-canvas"></canvas>
+      <div class="hint-bar">
+        <span id="hint-text">拖动分割线平移（碰相邻线自动推挤），拖动绿色旋转环或滑块 0°–360° 自由旋转</span>
+        <span id="gpu-note">GPU 裁剪：屏幕空间半平面 dot(p, n) ∈ [dᵢ, dᵢ₊₁)</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <div class="seg" role="group" aria-label="分割形态">
+          <button type="button" class="is-active" data-mode="parallel">平行斜带</button>
+          <button type="button" data-mode="radial">放射扇形</button>
+          <button type="button" data-mode="pair">单线切层</button>
+        </div>
+
+        <div class="group" role="group" aria-label="图层数量">
+          <span class="group-label">图层数</span>
+          <button type="button" class="chip" data-count="2">2 图</button>
+          <button type="button" class="chip is-active" data-count="3">3 图</button>
+          <button type="button" class="chip" data-count="4">4 图</button>
+          <button type="button" class="chip" data-count="5">5 图</button>
+          <button type="button" class="chip" data-count="6">6 图</button>
+          <button type="button" id="btn-reset" class="btn-tonal">复位</button>
+        </div>
+      </div>
+
+      <div id="pair-row" class="group pair-row"></div>
+
+      <div class="slider-row">
+        <span class="group-label" style="white-space:nowrap;">旋转角度</span>
+        <input id="in-angle" type="range" min="0" max="360" step="1" value="22">
+        <span id="val-angle" class="angle-pill">22°</span>
+        <button type="button" class="btn-tonal" data-preset="0">0° 竖切</button>
+        <button type="button" class="btn-tonal" data-preset="45">45° 斜切</button>
+        <button type="button" class="btn-tonal" data-preset="90">90° 横切</button>
+      </div>
+
+      <div id="legend" class="legend"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wipe-canvas');
+    const ctx = canvas.getContext('2d');
+    const angleSlider = document.getElementById('in-angle');
+    const angleVal = document.getElementById('val-angle');
+    const hintText = document.getElementById('hint-text');
+    const gpuNote = document.getElementById('gpu-note');
+    const pairRow = document.getElementById('pair-row');
+    const legendEl = document.getElementById('legend');
+
+    const LAYERS = [
+      { id: 1, name: 'L1 · 日光原图', color: '#4c9aff', bg1: '#1a2740', bg2: '#253a5e', style: 'day' },
+      { id: 2, name: 'L2 · 暖调电影', color: '#f5a623', bg1: '#2e1f14', bg2: '#4d311a', style: 'warm' },
+      { id: 3, name: 'L3 · 拓扑线框', color: '#3ddc97', bg1: '#10221d', bg2: '#15332b', style: 'wire' },
+      { id: 4, name: 'L4 · 法线通道', color: '#a78bfa', bg1: '#221a38', bg2: '#35265c', style: 'normal' },
+      { id: 5, name: 'L5 · 深度灰阶', color: '#cbd5e1', bg1: '#14171c', bg2: '#2d333d', style: 'depth' },
+      { id: 6, name: 'L6 · 边缘轮廓', color: '#f472b6', bg1: '#2a1524', bg2: '#471e3a', style: 'edge' }
+    ];
+
+    const MIN_GAP = 0.085;
+    let state = {
+      mode: 'parallel',
+      count: 3,
+      angleDeg: 22,
+      splits: [],
+      pairSplit: 0,
+      pairTarget: 1,
+      hubX: 0.5,
+      hubY: 0.5,
+      rayOffsets: []
+    };
+    let drag = null;
+
+    function initSplits(n) {
+      const arr = [];
+      for (let i = 1; i < n; i++) arr.push(-0.62 + (1.24 * i) / n);
+      return arr;
+    }
+    function initRays(n) {
+      const arr = [];
+      for (let i = 0; i < n; i++) arr.push((i * Math.PI * 2) / n);
+      return arr;
+    }
+    state.splits = initSplits(state.count);
+    state.rayOffsets = initRays(state.count);
+
+    function syncUI() {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.mode === state.mode));
+      document.querySelectorAll('[data-count]').forEach(b => b.classList.toggle('is-active', Number(b.dataset.count) === state.count));
+      angleSlider.value = String(Math.round(state.angleDeg));
+      angleVal.textContent = `${Math.round(state.angleDeg)}°`;
+
+      pairRow.classList.toggle('is-visible', state.mode === 'pair');
+      pairRow.innerHTML = '';
+      if (state.mode === 'pair') {
+        const lbl = document.createElement('span');
+        lbl.className = 'group-label';
+        lbl.textContent = '右侧对比层（对照 L1）：';
+        pairRow.appendChild(lbl);
+        for (let i = 1; i < state.count; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip' + (state.pairTarget === i ? ' is-active' : '');
+          btn.textContent = LAYERS[i].name;
+          btn.onclick = () => { state.pairTarget = i; syncUI(); draw(); };
+          pairRow.appendChild(btn);
+        }
+      }
+
+      legendEl.innerHTML = '';
+      for (let i = 0; i < state.count; i++) {
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `<span class="dot" style="background:${LAYERS[i].color}"></span><span>${LAYERS[i].name}</span>`;
+        legendEl.appendChild(item);
+      }
+
+      if (state.mode === 'parallel') {
+        hintText.textContent = `平行斜带：${state.count} 图 = ${state.count - 1} 条平行线；拖白色把手平移（碰邻线自动推挤），拖外侧蓝色旋转环自由转角度`;
+        gpuNote.textContent = 'GPU 裁剪：屏幕空间半平面 dot(p, n) ∈ [dᵢ, dᵢ₊₁)';
+      } else if (state.mode === 'radial') {
+        hintText.textContent = `放射扇形：拖中心大圆点移动焦点，拖射线上圆点单独调扇区，或用滑块整体 360° 旋转`;
+        gpuNote.textContent = 'GPU 裁剪：极角区间 atan2(p - hub) ∈ [θᵢ, θᵢ₊₁)';
+      } else {
+        hintText.textContent = `单线切层：1 条任意角度线，左固定 L1 基准层、右侧一键切任意层（适合 5+ 图防拥挤）`;
+        gpuNote.textContent = 'GPU 裁剪：单半平面 dot(p, n) < d vs ≥ d';
+      }
+    }
+
+    function drawSceneLayer(w, h, idx) {
+      const L = LAYERS[idx];
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, L.bg1);
+      grad.addColorStop(1, L.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle background grid
+      ctx.save();
+      ctx.strokeStyle = L.color;
+      ctx.globalAlpha = L.style === 'wire' ? 0.24 : 0.08;
+      ctx.lineWidth = 1;
+      const step = L.style === 'wire' ? 28 : 40;
+      for (let x = 0; x < w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.restore();
+
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const r = Math.min(w, h) * 0.34;
+
+      // Ground plane horizon
+      ctx.save();
+      ctx.fillStyle = L.color;
+      ctx.globalAlpha = L.style === 'wire' ? 0.06 : 0.14;
+      ctx.fillRect(0, cy + r * 0.58, w, h);
+      ctx.restore();
+
+      // Main sphere / emblem aligned across all layers
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (L.style === 'normal') {
+        const ng = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r);
+        ng.addColorStop(0, '#c4b5fd');
+        ng.addColorStop(0.5, '#60a5fa');
+        ng.addColorStop(1, '#ec4899');
+        ctx.fillStyle = ng;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      } else if (L.style === 'depth') {
+        const dg = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.05, 0, 0, r);
+        dg.addColorStop(0, '#f8fafc');
+        dg.addColorStop(0.65, '#64748b');
+        dg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = dg;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      } else if (L.style === 'wire') {
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        for (let k = -3; k <= 3; k++) {
+          const rx = Math.max(8, r * Math.cos((k / 4) * (Math.PI / 2)));
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, r, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r, rx, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (L.style === 'edge') {
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const sg = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.08, 0, 0, r);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(0.32, L.color);
+        sg.addColorStop(1, L.bg1);
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Inner geometric peaks
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, r * 0.56);
+      ctx.lineTo(-r * 0.18, -r * 0.42);
+      ctx.lineTo(r * 0.14, r * 0.14);
+      ctx.lineTo(r * 0.42, -r * 0.22);
+      ctx.lineTo(r * 0.76, r * 0.56);
+      ctx.closePath();
+      if (L.style === 'wire' || L.style === 'edge') {
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(10, 14, 22, 0.45)';
+        ctx.fill();
+        ctx.strokeStyle = L.color;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Floating accent ring
+      ctx.strokeStyle = L.color;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * 1.32, r * 0.34, -0.25, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBadge(x, y, text, color) {
+      ctx.save();
+      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = tw + 24;
+      const bh = 24;
+      const bx = Math.max(10, Math.min(canvas.clientWidth - bw - 10, x - bw / 2));
+      const by = Math.max(10, Math.min(canvas.clientHeight - bh - 10, y - bh / 2));
+
+      ctx.fillStyle = 'rgba(17, 19, 23, 0.82)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(bx + 10, by + bh / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#eef1f6';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + 19, by + bh / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function getRotateHandlePos(w, h, activeSplits) {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const nx = Math.cos(rad);
+      const ny = Math.sin(rad);
+      const tx = -ny;
+      const ty = nx;
+      const scale = Math.min(w, h) * 0.56;
+      const midSplit = activeSplits[Math.floor(activeSplits.length / 2)] || 0;
+      const px = w / 2 + nx * midSplit * scale;
+      const py = h / 2 + ny * midSplit * scale;
+      const offset = Math.min(w, h) * 0.24;
+      return { x: px + tx * offset, y: py + ty * offset, px, py };
+    }
+
+    function drawParallel(w, h, activeSplits, layerIndices) {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const nx = Math.cos(rad);
+      const ny = Math.sin(rad);
+      const tx = -ny;
+      const ty = nx;
+      const cx = w / 2;
+      const cy = h / 2;
+      const halfSpan = Math.hypot(w, h) * 0.6;
+      const scale = Math.min(w, h) * 0.56;
+
+      const bounds = [-2.6, ...activeSplits, 2.6];
+
+      for (let i = 0; i < layerIndices.length; i++) {
+        const d0 = bounds[i] * scale;
+        const d1 = bounds[i + 1] * scale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx + nx * d0 - tx * halfSpan, cy + ny * d0 - ty * halfSpan);
+        ctx.lineTo(cx + nx * d1 - tx * halfSpan, cy + ny * d1 - ty * halfSpan);
+        ctx.lineTo(cx + nx * d1 + tx * halfSpan, cy + ny * d1 + ty * halfSpan);
+        ctx.lineTo(cx + nx * d0 + tx * halfSpan, cy + ny * d0 + ty * halfSpan);
+        ctx.closePath();
+        ctx.clip();
+        drawSceneLayer(w, h, layerIndices[i]);
+        ctx.restore();
+
+        const dm = i === 0
+          ? Math.min(bounds[1] - 0.25, -0.58)
+          : i === layerIndices.length - 1
+            ? Math.max(bounds[i] + 0.25, 0.58)
+            : (bounds[i] + bounds[i + 1]) / 2;
+        const lx = cx + nx * dm * scale;
+        const ly = cy + ny * dm * scale;
+        const L = LAYERS[layerIndices[i]];
+        drawBadge(lx, ly, `L${L.id}`, L.color);
+      }
+
+      activeSplits.forEach((s, i) => {
+        const d = s * scale;
+        const px = cx + nx * d;
+        const py = cy + ny * d;
+        const active = drag && drag.kind === 'split' && drag.index === i;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(px - tx * halfSpan, py - ty * halfSpan);
+        ctx.lineTo(px + tx * halfSpan, py + ty * halfSpan);
+        ctx.stroke();
+
+        ctx.strokeStyle = active ? '#4c9aff' : '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - tx * halfSpan, py - ty * halfSpan);
+        ctx.lineTo(px + tx * halfSpan, py + ty * halfSpan);
+        ctx.stroke();
+
+        // Slide handle
+        ctx.fillStyle = '#14171f';
+        ctx.strokeStyle = active ? '#4c9aff' : '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = active ? '#4c9aff' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // On-canvas rotation knob attached to middle divider
+      const rh = getRotateHandlePos(w, h, activeSplits);
+      const rotActive = drag && drag.kind === 'rotate';
+      ctx.save();
+      ctx.fillStyle = rotActive ? '#4c9aff' : '#14171f';
+      ctx.strokeStyle = '#4c9aff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(rh.x, rh.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rotation arc glyph
+      ctx.strokeStyle = rotActive ? '#0b1220' : '#93c5fd';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(rh.x, rh.y, 5, 0.4, Math.PI * 1.75);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRadial(w, h) {
+      const hx = state.hubX * w;
+      const hy = state.hubY * h;
+      const baseRad = (state.angleDeg * Math.PI) / 180;
+      const R = Math.hypot(w, h) * 1.25;
+      const n = state.count;
+      const angles = state.rayOffsets.map(o => baseRad + o);
+
+      for (let i = 0; i < n; i++) {
+        const a0 = angles[i];
+        const a1 = i + 1 < n ? angles[i + 1] : angles[0] + Math.PI * 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.arc(hx, hy, R, a0, a1);
+        ctx.closePath();
+        ctx.clip();
+        drawSceneLayer(w, h, i);
+        ctx.restore();
+
+        const am = (a0 + a1) / 2;
+        const dist = Math.min(w, h) * 0.30;
+        const L = LAYERS[i];
+        drawBadge(hx + Math.cos(am) * dist, hy + Math.sin(am) * dist, `L${L.id}`, L.color);
+      }
+
+      const handleDist = Math.min(w, h) * 0.35;
+      angles.forEach((a, i) => {
+        const ex = hx + Math.cos(a) * R;
+        const ey = hy + Math.sin(a) * R;
+        const rx = hx + Math.cos(a) * handleDist;
+        const ry = hy + Math.sin(a) * handleDist;
+        const active = drag && drag.kind === 'ray' && drag.index === i;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
+
+        ctx.strokeStyle = active ? '#4c9aff' : '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
+
+        ctx.fillStyle = '#14171f';
+        ctx.strokeStyle = active ? '#4c9aff' : '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(rx, ry, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+
+      // Center hub
+      const hubActive = drag && drag.kind === 'hub';
+      ctx.save();
+      ctx.fillStyle = '#14171f';
+      ctx.strokeStyle = hubActive ? '#4c9aff' : '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(hx, hy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4c9aff';
+      ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function draw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 860;
+      const h = canvas.clientHeight || 460;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (state.mode === 'parallel') {
+        drawParallel(w, h, state.splits, Array.from({ length: state.count }, (_, i) => i));
+      } else if (state.mode === 'radial') {
+        drawRadial(w, h);
+      } else {
+        drawParallel(w, h, [state.pairSplit], [0, state.pairTarget]);
+      }
+    }
+
+    function pt(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const { x, y, w, h } = pt(e);
+      if (state.mode === 'parallel' || state.mode === 'pair') {
+        const arr = state.mode === 'pair' ? [state.pairSplit] : state.splits;
+        const rh = getRotateHandlePos(w, h, arr);
+        if (Math.hypot(x - rh.x, y - rh.y) < 22) {
+          drag = { kind: 'rotate', cx: rh.px, cy: rh.py };
+          canvas.classList.add('is-dragging');
+          canvas.setPointerCapture(e.pointerId);
+          draw();
+          return;
+        }
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const nx = Math.cos(rad);
+        const ny = Math.sin(rad);
+        const scale = Math.min(w, h) * 0.56;
+        const proj = ((x - w / 2) * nx + (y - h / 2) * ny) / scale;
+        let bestIdx = -1, bestDist = 0.2;
+        arr.forEach((s, i) => {
+          const d = Math.abs(proj - s);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        });
+        if (bestIdx >= 0) {
+          drag = { kind: 'split', index: bestIdx };
+          canvas.classList.add('is-dragging');
+          canvas.setPointerCapture(e.pointerId);
+          draw();
+        }
+      } else {
+        const hx = state.hubX * w, hy = state.hubY * h;
+        if (Math.hypot(x - hx, y - hy) < 24) {
+          drag = { kind: 'hub' };
+          canvas.classList.add('is-dragging');
+          canvas.setPointerCapture(e.pointerId);
+          draw();
+          return;
+        }
+        const baseRad = (state.angleDeg * Math.PI) / 180;
+        const handleDist = Math.min(w, h) * 0.35;
+        let bestIdx = -1, bestD = 26;
+        state.rayOffsets.forEach((o, i) => {
+          const a = baseRad + o;
+          const d = Math.hypot(x - (hx + Math.cos(a) * handleDist), y - (hy + Math.sin(a) * handleDist));
+          if (d < bestD) { bestD = d; bestIdx = i; }
+        });
+        if (bestIdx >= 0) {
+          drag = { kind: 'ray', index: bestIdx };
+          canvas.classList.add('is-dragging');
+          canvas.setPointerCapture(e.pointerId);
+          draw();
+        }
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const { x, y, w, h } = pt(e);
+      if (drag.kind === 'rotate') {
+        // Tangent vector is (-sin, cos), so angle = atan2(dy, dx) - 90deg
+        let deg = ((Math.atan2(y - drag.cy, x - drag.cx) * 180) / Math.PI - 90 + 360) % 360;
+        state.angleDeg = deg;
+        angleSlider.value = String(Math.round(deg));
+        angleVal.textContent = `${Math.round(deg)}°`;
+        draw();
+      } else if (drag.kind === 'split') {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const nx = Math.cos(rad), ny = Math.sin(rad);
+        const scale = Math.min(w, h) * 0.56;
+        const val = Math.max(-0.92, Math.min(0.92, ((x - w / 2) * nx + (y - h / 2) * ny) / scale));
+        if (state.mode === 'pair') {
+          state.pairSplit = val;
+        } else {
+          const s = state.splits.slice();
+          const idx = drag.index;
+          s[idx] = val;
+          for (let j = idx + 1; j < s.length; j++) if (s[j] < s[j - 1] + MIN_GAP) s[j] = Math.min(0.92, s[j - 1] + MIN_GAP);
+          for (let j = s.length - 1; j >= 0; j--) {
+            if (j === s.length - 1 && s[j] > 0.92) s[j] = 0.92;
+            if (j < s.length - 1 && s[j] > s[j + 1] - MIN_GAP) s[j] = s[j + 1] - MIN_GAP;
+          }
+          for (let j = idx - 1; j >= 0; j--) if (s[j] > s[j + 1] - MIN_GAP) s[j] = Math.max(-0.92, s[j + 1] - MIN_GAP);
+          for (let j = 0; j < s.length; j++) {
+            if (j === 0 && s[j] < -0.92) s[j] = -0.92;
+            if (j > 0 && s[j] < s[j - 1] + MIN_GAP) s[j] = s[j - 1] + MIN_GAP;
+          }
+          state.splits = s;
+        }
+        draw();
+      } else if (drag.kind === 'hub') {
+        state.hubX = Math.max(0.12, Math.min(0.88, x / w));
+        state.hubY = Math.max(0.15, Math.min(0.85, y / h));
+        draw();
+      } else if (drag.kind === 'ray') {
+        const hx = state.hubX * w, hy = state.hubY * h;
+        const baseRad = (state.angleDeg * Math.PI) / 180;
+        let a = Math.atan2(y - hy, x - hx) - baseRad;
+        while (a < 0) a += Math.PI * 2;
+        while (a >= Math.PI * 2) a -= Math.PI * 2;
+        const idx = drag.index;
+        const n = state.rayOffsets.length;
+        const prev = idx === 0 ? state.rayOffsets[n - 1] - Math.PI * 2 : state.rayOffsets[idx - 1];
+        const next = idx === n - 1 ? state.rayOffsets[0] + Math.PI * 2 : state.rayOffsets[idx + 1];
+        let cand = a;
+        if (idx === 0 && cand > Math.PI) cand -= Math.PI * 2;
+        if (cand > prev + 0.22 && cand < next - 0.22) {
+          state.rayOffsets[idx] = ((cand % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          draw();
+        }
+      }
+    });
+
+    function endDrag() {
+      if (!drag) return;
+      drag = null;
+      canvas.classList.remove('is-dragging');
+      draw();
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.onclick = () => { state.mode = btn.dataset.mode; syncUI(); draw(); };
+    });
+    document.querySelectorAll('[data-count]').forEach(btn => {
+      btn.onclick = () => {
+        state.count = Number(btn.dataset.count);
+        state.splits = initSplits(state.count);
+        state.rayOffsets = initRays(state.count);
+        state.pairTarget = Math.min(state.pairTarget, state.count - 1);
+        syncUI();
+        draw();
+      };
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.onclick = () => {
+        state.angleDeg = Number(btn.dataset.preset);
+        syncUI();
+        draw();
+      };
+    });
+    angleSlider.oninput = () => {
+      state.angleDeg = parseFloat(angleSlider.value);
+      angleVal.textContent = `${Math.round(state.angleDeg)}°`;
+      draw();
+    };
+    document.getElementById('btn-reset').onclick = () => {
+      state.angleDeg = 22;
+      state.splits = initSplits(state.count);
+      state.pairSplit = 0;
+      state.hubX = 0.5;
+      state.hubY = 0.5;
+      state.rayOffsets = initRays(state.count);
+      syncUI();
+      draw();
+    };
+
+    window.addEventListener('resize', draw);
+    syncUI();
+    draw();
+  </script>
+</body>
+</html>
