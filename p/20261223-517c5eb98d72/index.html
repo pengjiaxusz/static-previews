@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrientationGizmo3D 对比预览 · unbound-ui/unbound-3d#127</title>
+<style>
+:root{--bg:#f3f4f6;--surf:#ffffff;--surf2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--accent:#2563eb;--accent-bg:#eff6ff;--danger:#dc2626;--danger-bg:#fef2f2;--danger-bd:#fca5a5;--warn:#d97706;--warn-bg:#fffbeb;--ok:#16a34a;--ok-bg:#f0fdf4;--shadow:0 8px 24px rgba(15,23,42,.08);--r:10px}
+[data-theme="dark"]{--bg:#0f172a;--surf:#1e293b;--surf2:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-bg:#172554;--danger:#f87171;--danger-bg:#450a0a;--danger-bd:#991b1b;--warn:#fbbf24;--warn-bg:#451a03;--ok:#4ade80;--ok-bg:#052e16;--shadow:0 10px 28px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;transition:background .15s,color .15s}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.bar .title{font-weight:700;font-size:13px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.seg{display:inline-flex;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500;transition:all .12s}
+.seg button.active{background:var(--accent);color:#fff}
+.seg button:hover:not(.active){color:var(--text);background:var(--border)}
+.wrap{max-width:1360px;margin:18px auto;padding:0 16px 40px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.grid.single{grid-template-columns:1fr;max-width:960px;margin:0 auto}
+.grid.narrow{max-width:440px;margin:0 auto;grid-template-columns:1fr}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card-h{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-h strong{font-size:13px}
+.tag-a{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.tag-b{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.tag-c{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-bg);color:var(--accent);font-weight:600}
+.card-b{padding:16px;flex:1;position:relative}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--border);background:var(--surf);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{opacity:.92;color:#fff}
+.btn.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:3px 8px;font-size:11px}
+.note{margin-top:16px;padding:12px 14px;background:var(--surf);border:1px solid var(--border);border-radius:var(--r);font-size:12px;color:var(--muted)}
+.note table{width:100%;border-collapse:collapse;margin-top:8px;color:var(--text)}
+.note th,.note td{border:1px solid var(--border);padding:6px 10px;text-align:left;font-size:12px}
+.note th{background:var(--surf2)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;padding:8px 14px;border-radius:8px;font-size:12px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.show{display:flex}
+.hidden{display:none!important}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:700;background:var(--accent-bg);color:var(--accent)}
+.badge.dng{background:var(--danger-bg);color:var(--danger)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.alert{padding:8px 12px;border-radius:8px;border:1px solid var(--danger-bd);background:var(--danger-bg);color:var(--danger);font-size:12px;display:flex;align-items:center;gap:8px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="title"><span>OrientationGizmo3D（6 轴姿态指示器）</span><span class="pill">unbound-3d#127</span></div>
+  <div class="seg" data-grp="plan">
+    <button class="active" data-v="both">并排对照</button>
+    <button data-v="a">方案 A（理想原型）</button>
+    <button data-v="b">方案 B（当前降级）</button>
+  </div>
+  <div class="seg" data-grp="view"><button class="active" data-v="iso">等轴</button><button data-v="front">前视 +Z</button><button data-v="right">右视 +X</button><button data-v="top">顶视 +Y</button></div>
+  <div class="seg" data-grp="theme">
+    <button class="active" data-v="light">浅色</button>
+    <button data-v="dark">深色</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="grid" id="cmp-grid">
+      <div class="card" id="panel-a"><div class="card-h"><strong>方案 A：标准 OrientationGizmo3D 控件</strong><span class="tag-a">理想原型</span></div>
+        <div class="card-b" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+          <div style="width:100%;height:220px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center">
+            <span class="muted">3D 视口（点击右上角轴球快速切换视角）</span>
+            <svg id="gizmo-svg" width="110" height="110" viewBox="-60 -60 120 120" style="position:absolute;top:10px;right:10px;cursor:pointer">
+              <circle cx="0" cy="0" r="52" fill="rgba(100,116,139,.12)" stroke="var(--border)"/>
+              <line x1="0" y1="0" x2="34" y2="12" stroke="#ef4444" stroke-width="3"/><circle class="ax" data-a="right" cx="38" cy="14" r="10" fill="#ef4444"/><text x="38" y="18" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+X</text>
+              <line x1="0" y1="0" x2="0" y2="-36" stroke="#22c55e" stroke-width="3"/><circle class="ax" data-a="top" cx="0" cy="-40" r="10" fill="#22c55e"/><text x="0" y="-36" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+Y</text>
+              <line x1="0" y1="0" x2="-30" y2="18" stroke="#3b82f6" stroke-width="3"/><circle class="ax" data-a="front" cx="-34" cy="20" r="10" fill="#3b82f6"/><text x="-34" y="24" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">+Z</text>
+            </svg>
+            <div style="position:absolute;bottom:10px;left:12px" class="badge" id="gizmo-lbl">当前视角：等轴</div>
+          </div>
+          <div class="muted">支持 6 轴球点击对齐、悬停高亮、键盘无障碍与主题 token 自动适配。</div>
+        </div>
+      </div>
+      <div class="card" id="panel-b"><div class="card-h"><strong>方案 B：业务侧自绘 / 文本视角下拉</strong><span class="tag-b">当前降级</span></div>
+        <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+          <div style="width:100%;height:220px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center">
+            <span class="muted">3D 视口（无原生 6 轴指示球，仅右上角按钮切换）</span>
+            <select id="gizmo-sel" class="btn" style="position:absolute;top:10px;right:10px"><option value="iso">视角：等轴</option><option value="front">视角：前视 +Z</option><option value="right">视角：右视 +X</option><option value="top">视角：顶视 +Y</option></select>
+          </div>
+          <div class="muted">缺少空间朝向直觉与 3D 交互对齐，各下游应用需重复手写。</div>
+        </div>
+      </div>
+    </div>
+</div>
+<div class="toast" id="toast"><span id="toast-msg"></span><button class="btn sm pri" id="toast-btn" style="display:none">撤销</button></div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function showToast(msg, undoFn){
+  const t=$('#toast'), b=$('#toast-btn');
+  $('#toast-msg').textContent=msg;
+  if(undoFn){b.style.display='inline-flex';b.onclick=()=>{undoFn();t.classList.remove('show')}}else{b.style.display='none'}
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+function bindSeg(grp, cb){
+  $$('.seg[data-grp="'+grp+'"] button').forEach(btn=>btn.onclick=()=>{
+    $$('.seg[data-grp="'+grp+'"] button').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    cb(btn.dataset.v);
+  });
+}
+bindSeg('theme', v => document.documentElement.dataset.theme = v);
+bindSeg('plan', v => {
+  const g = $('#cmp-grid');
+  if(!g) return;
+  const pa = $('#panel-a'), pb = $('#panel-b');
+  if(v==='both'){g.classList.remove('single');pa?.classList.remove('hidden');pb?.classList.remove('hidden');}
+  else if(v==='a'){g.classList.add('single');pa?.classList.remove('hidden');pb?.classList.add('hidden');}
+  else{g.classList.add('single');pa?.classList.add('hidden');pb?.classList.remove('hidden');}
+});
+const map={iso:'等轴',front:'前视 +Z',right:'右视 +X',top:'顶视 +Y'};
+function setV(v){$('#gizmo-lbl').textContent='当前视角：'+map[v];$('#gizmo-sel').value=v;$$('.seg[data-grp="view"] button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));const svg=$('#gizmo-svg');const rot={iso:'0',front:'20',right:'-25',top:'45'}[v];svg.style.transition='transform .25s';svg.style.transform='rotate('+rot+'deg)';}
+bindSeg('view',setV);
+$$('#gizmo-svg .ax').forEach(c=>c.onclick=()=>setV(c.dataset.a));
+$('#gizmo-sel').onchange=e=>setV(e.target.value);
+</script>
+</body>
+</html>

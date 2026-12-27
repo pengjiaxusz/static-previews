@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UI Preview</title>
+<style>
+  :root {
+    --font-sans: "Segoe UI Variable", "Segoe UI", "Inter", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    --anim-ms: 120ms;
+    --anim-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --bg-app: #f3f3f3;
+    --bg-pane: #f7f7f7;
+    --bg-main: #ffffff;
+    --bg-block: rgba(0, 0, 0, 0.026);
+    --bg-block-hover: rgba(0, 0, 0, 0.04);
+    --bg-hover: rgba(0, 0, 0, 0.042);
+    --bg-active: rgba(0, 0, 0, 0.068);
+    --bg-selected: rgba(0, 103, 192, 0.10);
+    --bg-menu: #fcfcfc;
+    --bg-chip: rgba(0, 0, 0, 0.045);
+    --bg-chip-hover: rgba(0, 0, 0, 0.08);
+    --border-subtle: rgba(0, 0, 0, 0.075);
+    --border-hairline: rgba(0, 0, 0, 0.06);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text-primary: #1b1b1b;
+    --text-secondary: #5c5c5c;
+    --text-tertiary: #767676;
+    --text-muted: #8a8a8a;
+    --accent: #0067c0;
+    --accent-soft: rgba(0, 103, 192, 0.12);
+    --bar-track: rgba(0, 0, 0, 0.08);
+    --bar-fill: #0067c0;
+    --bar-warn: #c46a00;
+    --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+    --switcher-bg: rgba(24, 24, 27, 0.92);
+    --switcher-text: #f4f4f5;
+    --switcher-border: rgba(255, 255, 255, 0.14);
+    --switcher-active: #3b82f6;
+  }
+  [data-theme="dark"] {
+    --bg-app: #202020;
+    --bg-pane: #1c1c1c;
+    --bg-main: #252525;
+    --bg-block: rgba(255, 255, 255, 0.036);
+    --bg-block-hover: rgba(255, 255, 255, 0.055);
+    --bg-hover: rgba(255, 255, 255, 0.058);
+    --bg-active: rgba(255, 255, 255, 0.09);
+    --bg-selected: rgba(96, 205, 255, 0.14);
+    --bg-menu: #2c2c2c;
+    --bg-chip: rgba(255, 255, 255, 0.06);
+    --bg-chip-hover: rgba(255, 255, 255, 0.11);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-hairline: rgba(255, 255, 255, 0.065);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #f3f3f3;
+    --text-secondary: #b8b8b8;
+    --text-tertiary: #949494;
+    --text-muted: #787878;
+    --accent: #60cdff;
+    --accent-soft: rgba(96, 205, 255, 0.15);
+    --bar-track: rgba(255, 255, 255, 0.11);
+    --bar-fill: #60cdff;
+    --bar-warn: #f59e0b;
+    --shadow-menu: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.3);
+    --switcher-bg: rgba(244, 244, 245, 0.94);
+    --switcher-text: #18181b;
+    --switcher-border: rgba(0, 0, 0, 0.12);
+    --switcher-active: #0067c0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; font-family: var(--font-sans); background: var(--bg-app);
+    color: var(--text-primary); font-size: 13px; line-height: 1.4; overflow: hidden; user-select: none;
+  }
+  .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+  .topbar {
+    height: 44px; background: var(--bg-app); border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px; flex-shrink: 0;
+  }
+  .brand-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; padding: 4px 8px 4px 4px; border-radius: 6px; flex-shrink: 0; }
+  .brand-dot { width: 20px; height: 20px; border-radius: 5px; background: linear-gradient(135deg, #0078d4, #00b7c3); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+  .icon-btn { width: 28px; height: 28px; border: none; background: transparent; color: var(--text-secondary); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .breadcrumb { flex: 1; min-width: 120px; height: 30px; background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: 5px; display: flex; align-items: center; padding: 0 10px; gap: 4px; overflow: hidden; font-size: 12px; color: var(--text-secondary); }
+  .crumb-seg { white-space: nowrap; padding: 2px 5px; border-radius: 3px; cursor: pointer; }
+  .crumb-seg:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .crumb-seg.current { color: var(--text-primary); font-weight: 500; }
+  .crumb-sep { color: var(--text-muted); font-size: 10px; }
+  .search-wrap { width: 190px; position: relative; flex-shrink: 0; }
+  .search-input { width: 100%; height: 30px; background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 0 10px 0 28px; color: var(--text-primary); font-family: inherit; font-size: 12px; outline: none; }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
+  .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+  .nav-pane { width: var(--pane-w, 256px); min-width: 196px; max-width: 360px; background: var(--bg-pane); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; position: relative; transition: width 140ms var(--anim-ease), opacity 120ms ease; flex-shrink: 0; overflow: hidden; }
+  .nav-pane.collapsed-pane { width: 0 !important; min-width: 0 !important; border-right: none; opacity: 0; pointer-events: none; }
+  .nav-pane-top-tools { padding: 6px 8px 2px; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .nav-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px 8px 68px; display: flex; flex-direction: column; gap: 4px; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .nav-scroll:hover { scrollbar-color: var(--border-strong) transparent; }
+  .nav-resizer { position: absolute; top: 0; right: -2px; bottom: 0; width: 5px; cursor: col-resize; z-index: 10; }
+  .nav-resizer:hover, .nav-resizer.dragging { background: var(--accent-soft); }
+  .nav-section { position: relative; border-radius: 6px; transition: background 120ms ease; }
+  .sec-header { height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 8px; border-radius: 4px; cursor: pointer; color: var(--text-tertiary); transition: background 90ms ease, color 90ms ease, height var(--anim-ms) var(--anim-ease), opacity var(--anim-ms) ease; }
+  .sec-header:hover { background: var(--bg-hover); color: var(--text-secondary); }
+  .sec-title { font-size: 11.5px; font-weight: 400; letter-spacing: 0.01em; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec-meta { font-size: 10.5px; font-weight: 400; color: var(--text-muted); margin-right: 2px; }
+  .sec-actions { display: inline-flex; align-items: center; gap: 2px; opacity: 0; transition: opacity 90ms ease; }
+  .sec-header:hover .sec-actions { opacity: 1; }
+  .nav-section[data-expanded="false"] .sec-actions { opacity: 1; }
+  .nav-section[data-expanded="false"] .sec-header:not(:hover) .sec-mini-btn { opacity: 0; pointer-events: none; }
+  .sec-mini-btn { width: 22px; height: 22px; border: none; background: transparent; color: var(--text-tertiary); border-radius: 4px; display: grid; place-items: center; cursor: pointer; }
+  .sec-mini-btn:hover { background: var(--bg-active); color: var(--text-primary); }
+  .sec-chevron { width: 14px; height: 14px; display: grid; place-items: center; color: var(--text-tertiary); transition: transform var(--anim-ms) var(--anim-ease); }
+  .nav-section[data-expanded="false"] .sec-chevron { transform: rotate(-90deg); }
+  .sec-body-grid { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--anim-ms) var(--anim-ease), opacity var(--anim-ms) ease-out; will-change: grid-template-rows, opacity; }
+  .nav-section[data-expanded="false"] .sec-body-grid { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .sec-body-inner { overflow: hidden; min-height: 0; }
+  .sec-list { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 6px; transform: translateY(0); transition: transform var(--anim-ms) var(--anim-ease); }
+  .nav-section[data-expanded="false"] .sec-list { transform: translateY(-4px); }
+  .headerless-block { padding-top: 2px; padding-bottom: 4px; position: relative; }
+  .headerless-hover-bar { position: absolute; top: 2px; right: 4px; display: inline-flex; align-items: center; gap: 2px; background: var(--bg-pane); border: 1px solid var(--border-subtle); border-radius: 5px; padding: 1px 3px; opacity: 0; pointer-events: none; transition: opacity 110ms ease; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .headerless-block:hover .headerless-hover-bar, .headerless-block:focus-within .headerless-hover-bar { opacity: 1; pointer-events: auto; }
+  .headerless-tag { font-size: 10px; color: var(--text-tertiary); padding: 0 4px; font-weight: 400; }
+  .block-divider { height: 1px; background: var(--border-hairline); margin: 4px 6px; flex-shrink: 0; }
+  .collapsed-tray { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-hairline); display: flex; flex-wrap: wrap; gap: 5px; }
+  .collapsed-chip { height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-chip); color: var(--text-secondary); font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .collapsed-chip:hover { background: var(--bg-chip-hover); color: var(--text-primary); }
+  .collapsed-chip .chip-count { font-size: 10.5px; color: var(--text-muted); }
+  .zone-pinned, .zone-accordion { display: flex; flex-direction: column; gap: 2px; }
+  .zone-divider { display: flex; align-items: center; gap: 8px; margin: 6px 4px 4px; color: var(--text-muted); font-size: 10px; }
+  .zone-divider::before, .zone-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-hairline); }
+  .variant-d .nav-section { background: var(--bg-block); border: 1px solid var(--border-hairline); padding: 3px 4px; margin-bottom: 3px; }
+  .variant-d .nav-section:hover { background: var(--bg-block-hover); }
+  .variant-d .sec-header.mode-hover-only { height: 22px; opacity: 0.16; }
+  .variant-d .nav-section:hover .sec-header.mode-hover-only, .variant-d .nav-section[data-expanded="false"] .sec-header.mode-hover-only { opacity: 1; }
+  .seg-control { display: inline-flex; background: var(--bg-chip); border-radius: 5px; padding: 2px; gap: 2px; width: 100%; }
+  .seg-btn { flex: 1; border: none; background: transparent; color: var(--text-tertiary); font-size: 10.5px; font-family: inherit; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+  .seg-btn.active { background: var(--bg-main); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .nav-item { height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 8px; border-radius: 4px; cursor: pointer; color: var(--text-primary); font-size: 12.5px; position: relative; }
+  .nav-item:hover { background: var(--bg-hover); }
+  .nav-item.selected { background: var(--bg-selected); }
+  .nav-item.selected::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .nav-item-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-item-remove { width: 22px; height: 22px; border: none; background: transparent; color: var(--text-tertiary); border-radius: 4px; display: grid; place-items: center; opacity: 0; cursor: pointer; }
+  .nav-item:hover .nav-item-remove { opacity: 1; }
+  .nav-item-remove:hover { background: var(--bg-active); color: var(--text-primary); }
+  .drive-item { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 4px; cursor: pointer; position: relative; }
+  .drive-item:hover { background: var(--bg-hover); }
+  .drive-item.selected { background: var(--bg-selected); }
+  .drive-item.selected::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .drive-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .drive-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .drive-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drive-free { font-size: 10.5px; color: var(--text-tertiary); flex-shrink: 0; }
+  .drive-bar { height: 3px; border-radius: 2px; background: var(--bar-track); overflow: hidden; }
+  .drive-bar-fill { height: 100%; border-radius: 2px; background: var(--bar-fill); }
+  .drive-bar-fill.warn { background: var(--bar-warn); }
+  .tree-twistie { width: 16px; height: 16px; display: grid; place-items: center; color: var(--text-tertiary); border-radius: 3px; flex-shrink: 0; transition: transform 110ms var(--anim-ease); }
+  .tree-twistie:hover { background: var(--bg-active); color: var(--text-primary); }
+  .tree-twistie.open { transform: rotate(90deg); }
+  .tree-children { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--anim-ms) var(--anim-ease), opacity var(--anim-ms) ease; }
+  .tree-children.closed { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .tree-children-inner { overflow: hidden; min-height: 0; }
+  .main-area { flex: 1; min-width: 0; background: var(--bg-main); display: flex; flex-direction: column; overflow: hidden; }
+  .verifier-bar { padding: 10px 16px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-pane); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .verifier-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .v-label { font-size: 11px; color: var(--text-tertiary); margin-right: 2px; }
+  .v-btn { height: 26px; padding: 0 9px; border-radius: 4px; border: 1px solid var(--border-subtle); background: var(--bg-main); color: var(--text-primary); font-family: inherit; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .v-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+  .v-btn.primary { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 500; }
+  .v-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  [data-theme="dark"] .v-btn.active { color: #111; }
+  .anim-telemetry { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-secondary); background: var(--bg-main); border: 1px solid var(--border-subtle); padding: 3px 9px; border-radius: 999px; }
+  .telemetry-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; transition: background 90ms ease, transform 90ms ease; }
+  .telemetry-dot.busy { background: var(--accent); transform: scale(1.3); }
+  .variant-brief { padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brief-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .brief-desc { font-size: 12px; color: var(--text-secondary); max-width: 680px; }
+  .state-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .state-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg-chip); color: var(--text-secondary); border: 1px solid var(--border-hairline); }
+  .state-pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .file-list-wrap { flex: 1; overflow-y: auto; padding: 10px 16px 80px; }
+  .file-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .file-table th { text-align: left; font-weight: 400; font-size: 11.5px; color: var(--text-tertiary); padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
+  .file-table td { padding: 7px 10px; border-bottom: 1px solid var(--border-hairline); }
+  .file-table tr:hover td { background: var(--bg-hover); }
+  .file-name-cell { display: flex; align-items: center; gap: 8px; }
+  .ctx-menu { position: fixed; min-width: 196px; background: var(--bg-menu); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-menu); z-index: 1000; display: none; backdrop-filter: blur(18px); }
+  .ctx-menu.open { display: block; animation: menuIn 90ms var(--anim-ease); }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-3px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .ctx-item { height: 30px; padding: 0 10px; border-radius: 5px; display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer; position: relative; }
+  .ctx-item:hover { background: var(--bg-hover); }
+  .ctx-item.disabled { opacity: 0.4; pointer-events: none; }
+  .ctx-item-label { flex: 1; white-space: nowrap; }
+  .ctx-sep { height: 1px; background: var(--border-hairline); margin: 4px 6px; }
+  .ctx-submenu { position: absolute; left: calc(100% + 4px); top: -4px; min-width: 184px; background: var(--bg-menu); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 4px; box-shadow: var(--shadow-menu); display: none; }
+  .ctx-item:hover > .ctx-submenu { display: block; }
+  .ctx-check { width: 14px; height: 14px; display: grid; place-items: center; color: var(--accent); }
+  .variant-switcher { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 900; background: var(--switcher-bg); color: var(--switcher-text); border: 1px solid var(--switcher-border); border-radius: 999px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); backdrop-filter: blur(14px); max-width: calc(100vw - 24px); }
+  .sw-arrow { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .sw-arrow:hover { background: rgba(128,128,128,0.22); }
+  .sw-tabs { display: flex; align-items: center; gap: 3px; }
+  .sw-tab { border: none; background: transparent; color: inherit; opacity: 0.72; font-family: inherit; font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .sw-tab:hover { opacity: 1; background: rgba(128,128,128,0.18); }
+  .sw-tab.active { opacity: 1; background: var(--switcher-active); color: #fff; font-weight: 500; }
+  .sw-hint { font-size: 10.5px; opacity: 0.55; padding: 0 6px 0 2px; white-space: nowrap; }
+  .toast { position: fixed; top: 56px; right: 16px; background: var(--switcher-bg); color: var(--switcher-text); padding: 8px 14px; border-radius: 8px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.22); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 150ms ease, transform 150ms ease; z-index: 1100; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  @media (max-width: 720px) { .search-wrap, .sw-hint { display: none; } .nav-pane { width: 220px; } .sw-tab span.sw-long { display: none; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-pill"><div class="brand-dot">A</div><span>App Shell</span></div>
+    <button class="icon-btn" id="btnTogglePane" title="展开/折叠侧边导航窗格" aria-label="切换导航窗格">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="5.5" y1="2.5" x2="5.5" y2="13.5"/></svg>
+    </button>
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="search-wrap">
+      <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.8"/><line x1="10.6" y1="10.6" x2="14" y2="14"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="筛选当前目录…">
+    </div>
+    <button class="icon-btn" id="btnTheme" title="切换浅色/深色主题" aria-label="切换主题">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z"/></svg>
+    </button>
+  </header>
+  <div class="workspace">
+    <aside class="nav-pane" id="navPane">
+      <div class="nav-pane-top-tools" id="navTopTools" style="display:none;"></div>
+      <div class="nav-scroll" id="navScroll"></div>
+      <div class="nav-resizer" id="navResizer" title="拖动调整导航窗格宽度"></div>
+    </aside>
+    <main class="main-area">
+      <div class="verifier-bar">
+        <div class="verifier-group">
+          <span class="v-label">动效验证：</span>
+          <button class="v-btn primary" id="btnTestAllCollapse">全折叠 → 开首项</button>
+          <button class="v-btn" id="btnTestSecondOpen">展开第二项</button>
+          <button class="v-btn" id="btnTestInstantClose">立即关闭测试</button>
+          <button class="v-btn" id="btnResetVariant">重置当前方案</button>
+        </div>
+        <div class="verifier-group">
+          <span class="v-label">时长：</span>
+          <button class="v-btn speed-btn" data-ms="90">90ms</button>
+          <button class="v-btn speed-btn active" data-ms="120">120ms</button>
+          <button class="v-btn speed-btn" data-ms="160">160ms</button>
+        </div>
+        <div class="anim-telemetry" id="animTelemetry">
+          <span class="telemetry-dot" id="telemetryDot"></span>
+          <span id="telemetryText">空闲 · 120ms · 0ms 启动延迟</span>
+        </div>
+      </div>
+      <div class="variant-brief">
+        <div>
+          <div class="brief-title" id="briefTitle"></div>
+          <div class="brief-desc" id="briefDesc"></div>
+        </div>
+        <div class="state-pills" id="statePills"></div>
+      </div>
+      <div class="file-list-wrap">
+        <table class="file-table">
+          <thead><tr><th style="width:48%;">名称</th><th style="width:24%;">修改日期</th><th style="width:14%;">类型</th><th style="width:14%;">大小</th></tr></thead>
+          <tbody id="fileTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="ctx-menu" id="ctxMenu" role="menu"></div>
+<div class="toast" id="toast"></div>
+<nav class="variant-switcher" aria-label="原型方案切换">
+  <button class="sw-arrow" id="btnPrevVariant" title="上一个方案 (←)" aria-label="上一个方案"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 3 5 8 10 13"/></svg></button>
+  <div class="sw-tabs" id="swTabs"></div>
+  <button class="sw-arrow" id="btnNextVariant" title="下一个方案 (→)" aria-label="下一个方案"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 3 11 8 6 13"/></svg></button>
+  <span class="sw-hint">← / → 切换 · 右键区段配置</span>
+</nav>
+<script>
+(() => {
+  const ICONS = {
+    drive: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="4.5" width="12" height="7" rx="1.6"/><circle cx="11.5" cy="8" r="0.9" fill="currentColor" stroke="none"/><line x1="4.5" y1="8" x2="8.5" y2="8"/></svg>`,
+    folder: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4.2C2 3.54 2.54 3 3.2 3h3.1l1.3 1.5h5.2c.66 0 1.2.54 1.2 1.2v6.1c0 .66-.54 1.2-1.2 1.2H3.2c-.66 0-1.2-.54-1.2-1.2V4.2Z" fill="#eab308" fill-opacity="0.22" stroke="#d99b06" stroke-width="1.2"/></svg>`,
+    home: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 7.5 8 2.8l5.5 4.7M4 6.8V13h3V9.8h2V13h3V6.8"/></svg>`,
+    pc: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2.8" width="12" height="8" rx="1.2"/><line x1="5.5" y1="13.2" x2="10.5" y2="13.2"/><line x1="8" y1="10.8" x2="8" y2="13.2"/></svg>`,
+    net: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="5.5"/><ellipse cx="8" cy="8" rx="2.5" ry="5.5"/><line x1="2.8" y1="8" x2="13.2" y2="8"/></svg>`,
+    linux: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.2" y="3" width="11.6" height="10" rx="1.5"/><polyline points="5 6.5 7.2 8.2 5 9.9"/><line x1="8.5" y1="10" x2="11" y2="10"/></svg>`,
+    trash: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>`,
+    filter: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 3.5h11l-4.2 5v4l-2.6 1.2V8.5l-4.2-5Z"/></svg>`,
+    cloud: `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 12h7a2.5 2.5 0 0 0 .4-4.96A3.6 3.6 0 0 0 5 6.3 2.8 2.8 0 0 0 4.5 12Z"/></svg>`,
+    chevronDown: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>`,
+    chevronRight: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg>`,
+    plus: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="8" y1="3.5" x2="8" y2="12.5"/><line x1="3.5" y1="8" x2="12.5" y2="8"/></svg>`,
+    close: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="4.5" y1="4.5" x2="11.5" y2="11.5"/><line x1="11.5" y1="4.5" x2="4.5" y2="11.5"/></svg>`,
+    pin: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 2.5 13.5 6.2 11.2 8.5l-.6 2.8-2.9-2.9-3.8 3.8M5.8 5.8l2.5-1.1 2.2-2.2"/></svg>`,
+    more: `<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg>`,
+    check: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 8.5 6.8 11.8 12.8 4.8"/></svg>`,
+    file: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M4 2.5h5l3 3v8H4v-11Z"/><polyline points="9 2.5 9 5.5 12 5.5"/></svg>`
+  };
+  const BASE_SECTIONS = () => ([
+    { id: 'volumes', title: '磁盘与卷', visible: true, expanded: true, pinned: true, headerless: true, labelMode: 'hidden',
+      items: [
+        { id: 'c_drive', name: '本地磁盘 (C:)', free: '128 GB 可用', pct: 74, warn: false, visible: true, path: ['此电脑', '本地磁盘 (C:)'] },
+        { id: 'd_drive', name: '工作盘 (D:)', free: '412 GB 可用', pct: 48, warn: false, visible: true, path: ['此电脑', '工作盘 (D:)'] },
+        { id: 'e_drive', name: '备份盘 (E:)', free: '1.2 TB 可用', pct: 86, warn: true, visible: true, path: ['此电脑', '备份盘 (E:)'] }
+      ]
+    },
+    { id: 'nav_tree', title: '导航', visible: true, expanded: true, pinned: false, headerless: false, labelMode: 'hover',
+      items: [
+        { id: 'home', name: '主页', icon: 'home', visible: true, path: ['主页'] },
+        { id: 'this_pc', name: '此电脑', icon: 'pc', visible: true, open: true, path: ['此电脑'], children: [
+          { id: 'pc_desktop', name: '桌面', icon: 'folder', path: ['此电脑', '桌面'] },
+          { id: 'pc_docs', name: '文档', icon: 'folder', path: ['此电脑', '文档'] },
+          { id: 'pc_proj', name: 'Projects', icon: 'folder', path: ['此电脑', '工作盘 (D:)', 'Projects'] }
+        ]},
+        { id: 'network', name: '网络', icon: 'net', visible: true, path: ['网络'] },
+        { id: 'wsl', name: 'Linux (WSL)', icon: 'linux', visible: true, path: ['Linux (WSL)', 'Ubuntu'] },
+        { id: 'recycle', name: '回收站', icon: 'trash', visible: true, path: ['回收站'] }
+      ]
+    },
+    { id: 'favorites', title: '收藏夹', visible: true, expanded: true, pinned: false, headerless: false, labelMode: 'subtle', canAdd: true, addTip: '收藏当前目录',
+      items: [
+        { id: 'fav_proj_a', name: 'project-a', icon: 'folder', visible: true, path: ['工作盘 (D:)', 'Projects', 'project-a'] },
+        { id: 'fav_proj_b', name: 'project-b', icon: 'folder', visible: true, path: ['工作盘 (D:)', 'Projects', 'project-b'] },
+        { id: 'fav_design', name: '设计稿', icon: 'folder', visible: true, path: ['此电脑', '文档', '设计稿'] },
+        { id: 'fav_dl', name: '临时下载', icon: 'folder', visible: true, path: ['此电脑', '下载'] }
+      ]
+    },
+    { id: 'smart_folders', title: '智能文件夹', visible: true, expanded: false, pinned: false, headerless: false, labelMode: 'subtle', canAdd: true, addTip: '保存当前筛选',
+      items: [
+        { id: 'sf_rs', name: '今日修改的 Rust 文件', icon: 'filter', visible: true, path: ['智能文件夹', '今日修改的 Rust 文件'] },
+        { id: 'sf_big', name: '大文件 (>500MB)', icon: 'filter', visible: true, path: ['智能文件夹', '大文件 (>500MB)'] },
+        { id: 'sf_shots', name: '待整理截图', icon: 'filter', visible: true, path: ['智能文件夹', '待整理截图'] }
+      ]
+    },
+    { id: 'shell_extensions', title: '扩展位置', visible: false, expanded: true, pinned: false, headerless: false, labelMode: 'subtle',
+      items: [
+        { id: 'ext_quark', name: '云盘 A', icon: 'cloud', visible: true, path: ['扩展位置', '云盘 A'] },
+        { id: 'ext_icloud', name: '云盘 B', icon: 'cloud', visible: true, path: ['扩展位置', '云盘 B'] }
+      ]
+    }
+  ]);
+  const SAMPLE_FILES = {
+    fav_proj_a: [
+      { name: 'modules', date: '2026/12/25 21:14', type: '文件夹', size: '—', isDir: true },
+      { name: 'sidebar_panel.rs', date: '2026/12/25 20:42', type: 'Rust 源码', size: '162 KB' },
+      { name: 'layout-spec.toml', date: '2026/12/24 18:05', type: 'TOML 配置', size: '14 KB' },
+      { name: 'Cargo.toml', date: '2026/12/23 11:20', type: 'TOML 配置', size: '4 KB' }
+    ],
+    c_drive: [
+      { name: 'Users', date: '2026/12/25 09:00', type: '文件夹', size: '—', isDir: true },
+      { name: 'Program Files', date: '2026/12/20 14:12', type: '文件夹', size: '—', isDir: true },
+      { name: 'Windows', date: '2026/12/18 04:30', type: '文件夹', size: '—', isDir: true }
+    ],
+    d_drive: [
+      { name: 'Projects', date: '2026/12/25 21:14', type: '文件夹', size: '—', isDir: true },
+      { name: 'Assets', date: '2026/12/22 16:40', type: '文件夹', size: '—', isDir: true },
+      { name: 'archive-0.9.zip', date: '2026/12/24 19:50', type: '压缩包', size: '48.2 MB' }
+    ],
+    sf_rs: [
+      { name: 'sidebar_panel.rs', date: '2026/12/25 20:42', type: 'Rust 源码', size: '162 KB' },
+      { name: 'stack_view.rs', date: '2026/12/25 19:15', type: 'Rust 源码', size: '38 KB' },
+      { name: 'app_window.rs', date: '2026/12/25 15:08', type: 'Rust 源码', size: '24 KB' }
+    ]
+  };
+  const VARIANTS = {
+    A: {
+      id: 'A', short: 'A · 轻标题 + 右键固定无标题',
+      title: '方案 A：轻量化描述标题 + 右键「固定并隐藏标题」',
+      desc: '所有标题改为 11.5px 常规字重（非加粗）弱化存在感；右键任意区段可选择「固定并隐藏标题」，将其变为无标题原生内容块（默认已将「磁盘与卷」无标题固定在顶部，悬停右上角 ··· 可随时恢复或配置）。',
+      init(secs) { secs.forEach(s => { s.pinned = s.id === 'volumes'; s.headerless = s.id === 'volumes'; s.expanded = s.id !== 'smart_folders'; }); }
+    },
+    B: {
+      id: 'B', short: 'B · 展开即隐标题（原生分块流）',
+      title: '方案 B：展开即隐标题 + 底部折叠胶囊区',
+      desc: '彻底去除展开态标题栏冗余：展开的区段直接以无标题原生分块堆叠，仅用极细分隔线区分（悬停右上角微标签可一键折叠，右键可配置）；折叠后的区段自动收纳入底部轻胶囊，点击即可 120ms 疾速弹开。',
+      init(secs) { secs.forEach(s => { s.pinned = false; s.headerless = true; s.expanded = s.id === 'volumes' || s.id === 'nav_tree' || s.id === 'favorites'; }); }
+    },
+    C: {
+      id: 'C', short: 'C · 顶部常驻无标题区 + 底部快切抽屉',
+      title: '方案 C：双区架构 — 顶部常驻无标题固定区 + 底部轻标题折叠区',
+      desc: '将导航窗格在结构上分为上下两区：高频区段（默认「磁盘与卷」「收藏夹」）固定在顶部常驻区，完全隐藏标题与折叠控件，呈现原生系统质感；低频区段留在下方折叠抽屉中，点击图钉或右键可随时在两区间切换。',
+      init(secs) { secs.forEach(s => { s.pinned = s.id === 'volumes' || s.id === 'favorites'; s.headerless = s.pinned; s.expanded = s.pinned || s.id === 'nav_tree'; }); }
+    },
+    D: {
+      id: 'D', short: 'D · 柔和块容器 + 三态微标签',
+      title: '方案 D：柔和表面分组块 + 标题三态切换（轻标签 / 悬停显现 / 完全隐藏）',
+      desc: '用极浅底色卡片与间距建立清晰的「分块感」，摆脱对加粗标题的依赖。支持全局或右键按区段单独设置标题模式（默认展示三种状态混合对比：磁盘与卷=完全隐藏、导航=悬停显现、收藏夹=轻标签）。',
+      init(secs) { secs.forEach(s => { s.pinned = false; s.expanded = s.id !== 'smart_folders'; s.labelMode = s.id === 'volumes' ? 'hidden' : (s.id === 'nav_tree' ? 'hover' : 'subtle'); }); }
+    }
+  };
+  const VARIANT_ORDER = ['A', 'B', 'C', 'D'];
+  let state = { variant: 'A', theme: 'light', animMs: 120, paneCollapsed: false, selectedItemId: 'fav_proj_a', selectedPath: ['工作盘 (D:)', 'Projects', 'project-a'], searchQuery: '', globalLabelModeD: 'mixed', sections: BASE_SECTIONS() };
+  try { const p = new URLSearchParams(window.location.search).get('variant'); if (p && VARIANTS[p.toUpperCase()]) state.variant = p.toUpperCase(); } catch (_) {}
+  VARIANTS[state.variant].init(state.sections);
+  const navPane = document.getElementById('navPane'), navTopTools = document.getElementById('navTopTools'), navScroll = document.getElementById('navScroll'), breadcrumb = document.getElementById('breadcrumb'), fileTableBody = document.getElementById('fileTableBody'), briefTitle = document.getElementById('briefTitle'), briefDesc = document.getElementById('briefDesc'), statePills = document.getElementById('statePills'), ctxMenu = document.getElementById('ctxMenu'), swTabs = document.getElementById('swTabs'), telemetryDot = document.getElementById('telemetryDot'), telemetryText = document.getElementById('telemetryText'), toastEl = document.getElementById('toast'), searchInput = document.getElementById('searchInput');
+  let telemetryTimer = null, toastTimer = null, activeCtxSecId = null;
+  function showToast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100); }
+  function flashTelemetry(lbl) { clearTimeout(telemetryTimer); telemetryDot.classList.add('busy'); telemetryText.textContent = `${lbl} · ${state.animMs}ms · 第 0 帧立即响应`; telemetryTimer = setTimeout(() => { telemetryDot.classList.remove('busy'); telemetryText.textContent = `空闲 · ${state.animMs}ms · 0ms 启动延迟`; }, state.animMs + 220); }
+  function setAnimMs(ms) { state.animMs = ms; document.documentElement.style.setProperty('--anim-ms', `${ms}ms`); document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.ms) === ms)); telemetryText.textContent = `空闲 · ${ms}ms · 0ms 启动延迟`; }
+  function toggleSectionExpand(secId, forceState) {
+    const sec = state.sections.find(s => s.id === secId);
+    if (!sec || !sec.visible) return;
+    const next = typeof forceState === 'boolean' ? forceState : !sec.expanded;
+    if (sec.expanded === next) return;
+    sec.expanded = next;
+    flashTelemetry(`${next ? '展开' : '折叠'}「${sec.title}」`);
+    if (state.variant === 'B') {
+      const el = navScroll.querySelector(`.nav-section[data-sec-id="${secId}"]`);
+      if (el && !next) { el.setAttribute('data-expanded', 'false'); setTimeout(() => { renderNav(); renderStatePills(); }, state.animMs); }
+      else { renderNav(); const n = navScroll.querySelector(`.nav-section[data-sec-id="${secId}"]`); if (n) { n.setAttribute('data-expanded', 'false'); n.getBoundingClientRect(); requestAnimationFrame(() => n.setAttribute('data-expanded', 'true')); } renderStatePills(); }
+      return;
+    }
+    const el = navScroll.querySelector(`.nav-section[data-sec-id="${secId}"]`);
+    if (el) el.setAttribute('data-expanded', String(next)); else renderNav();
+    renderStatePills();
+  }
+  function renderItemRow(sec, item, depth = 0) {
+    if (sec.id === 'volumes') {
+      const sel = state.selectedItemId === item.id ? 'selected' : '';
+      return `<div class="drive-item ${sel}" data-item-id="${item.id}" data-sec-id="${sec.id}"><span style="color:var(--text-secondary);display:grid;place-items:center;">${ICONS.drive}</span><div class="drive-info"><div class="drive-top"><span class="drive-name">${item.name}</span><span class="drive-free">${item.free}</span></div><div class="drive-bar"><div class="drive-bar-fill ${item.warn ? 'warn' : ''}" style="width:${item.pct}%"></div></div></div></div>`;
+    }
+    const sel = state.selectedItemId === item.id ? 'selected' : '';
+    const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+    const padLeft = 8 + depth * 14;
+    const twistie = sec.id === 'nav_tree' ? (hasChildren ? `<span class="tree-twistie ${item.open ? 'open' : ''}" data-twistie="${item.id}">${ICONS.chevronRight}</span>` : `<span style="width:16px;flex-shrink:0;"></span>`) : '';
+    const removeBtn = (sec.id === 'favorites' || sec.id === 'smart_folders') ? `<button class="nav-item-remove" data-remove-sec="${sec.id}" data-remove-id="${item.id}" title="移除">${ICONS.close}</button>` : '';
+    let html = `<div class="nav-item ${sel}" style="padding-left:${padLeft}px" data-item-id="${item.id}" data-sec-id="${sec.id}">${twistie}<span style="color:var(--text-secondary);display:grid;place-items:center;flex-shrink:0;">${ICONS[item.icon] || ICONS.folder}</span><span class="nav-item-label">${item.name}</span>${removeBtn}</div>`;
+    if (hasChildren) { html += `<div class="tree-children ${item.open ? '' : 'closed'}" data-children-of="${item.id}"><div class="tree-children-inner">${item.children.map(ch => renderItemRow(sec, ch, depth + 1)).join('')}</div></div>`; }
+    return html;
+  }
+  function renderSection(sec, opts = {}) {
+    const visibleItems = sec.items.filter(it => it.visible !== false);
+    const itemsHtml = visibleItems.map(it => renderItemRow(sec, it)).join('');
+    const isHeaderless = opts.forceHeaderless || (state.variant === 'A' && sec.headerless) || (state.variant === 'D' && sec.labelMode === 'hidden');
+    if (isHeaderless) {
+      const hoverActions = state.variant === 'B' ? `<button class="sec-mini-btn" data-collapse-sec="${sec.id}" title="折叠到下方">${ICONS.chevronDown}</button>` : (state.variant === 'C' ? `<button class="sec-mini-btn" data-unpin-sec="${sec.id}" title="移回下方折叠区">${ICONS.pin}</button>` : '');
+      const addBtn = sec.canAdd ? `<button class="sec-mini-btn" data-add-sec="${sec.id}" title="${sec.addTip}">${ICONS.plus}</button>` : '';
+      return `<section class="nav-section headerless-block" data-sec-id="${sec.id}" data-expanded="${sec.expanded}"><div class="headerless-hover-bar"><span class="headerless-tag">${sec.title}</span>${addBtn}${hoverActions}<button class="sec-mini-btn" data-ctx-sec="${sec.id}" title="右键菜单 / 选项">${ICONS.more}</button></div><div class="sec-body-grid"><div class="sec-body-inner"><div class="sec-list">${itemsHtml || '<div style="padding:4px 10px;font-size:11px;color:var(--text-muted);">暂无显示项</div>'}</div></div></div></section>`;
+    }
+    const headerExtraClass = (state.variant === 'D' && sec.labelMode === 'hover') ? 'mode-hover-only' : '';
+    const pinBtn = state.variant === 'C' ? `<button class="sec-mini-btn" data-pin-sec="${sec.id}" title="固定到顶部无标题区">${ICONS.pin}</button>` : '';
+    const addBtn = sec.canAdd ? `<button class="sec-mini-btn" data-add-sec="${sec.id}" title="${sec.addTip}">${ICONS.plus}</button>` : '';
+    return `<section class="nav-section" data-sec-id="${sec.id}" data-expanded="${sec.expanded}"><div class="sec-header ${headerExtraClass}" data-toggle-sec="${sec.id}" data-ctx-target="${sec.id}"><span class="sec-title">${sec.title}</span><span class="sec-meta">${visibleItems.length}</span><span class="sec-actions">${addBtn}${pinBtn}<span class="sec-chevron-wrap"><span class="sec-chevron">${ICONS.chevronDown}</span></span></span></div><div class="sec-body-grid"><div class="sec-body-inner"><div class="sec-list">${itemsHtml || '<div style="padding:4px 10px;font-size:11px;color:var(--text-muted);">暂无显示项</div>'}</div></div></div></section>`;
+  }
+  function renderNav() {
+    navPane.classList.toggle('collapsed-pane', state.paneCollapsed);
+    navPane.classList.toggle('variant-d', state.variant === 'D');
+    if (state.variant === 'D') {
+      navTopTools.style.display = 'flex';
+      navTopTools.innerHTML = `<div class="seg-control" role="group" aria-label="块标题模式"><button class="seg-btn ${state.globalLabelModeD === 'subtle' ? 'active' : ''}" data-dmode="subtle">轻标签</button><button class="seg-btn ${state.globalLabelModeD === 'hover' ? 'active' : ''}" data-dmode="hover">悬停显现</button><button class="seg-btn ${state.globalLabelModeD === 'hidden' ? 'active' : ''}" data-dmode="hidden">全隐藏</button></div>`;
+    } else { navTopTools.style.display = 'none'; navTopTools.innerHTML = ''; }
+    const visibleSecs = state.sections.filter(s => s.visible);
+    let html = '';
+    if (state.variant === 'A') {
+      const pinned = visibleSecs.filter(s => s.headerless), normal = visibleSecs.filter(s => !s.headerless);
+      pinned.forEach((s, i) => { html += renderSection(s, { forceHeaderless: true }); if (i < pinned.length - 1 || normal.length > 0) html += `<div class="block-divider"></div>`; });
+      normal.forEach(s => { html += renderSection(s); });
+    } else if (state.variant === 'B') {
+      const openSecs = visibleSecs.filter(s => s.expanded), closedSecs = visibleSecs.filter(s => !s.expanded);
+      if (openSecs.length === 0) html += `<div style="padding:18px 10px;text-align:center;color:var(--text-muted);font-size:11.5px;">所有区段已折叠，点击下方胶囊展开</div>`;
+      openSecs.forEach((s, i) => { html += renderSection(s, { forceHeaderless: true }); if (i < openSecs.length - 1) html += `<div class="block-divider"></div>`; });
+      if (closedSecs.length > 0) {
+        html += `<div class="collapsed-tray">` + closedSecs.map(s => `<button class="collapsed-chip" data-open-chip="${s.id}" data-ctx-target="${s.id}"><span>${s.title}</span><span class="chip-count">${s.items.filter(it => it.visible !== false).length}</span>${ICONS.chevronRight}</button>`).join('') + `</div>`;
+      }
+    } else if (state.variant === 'C') {
+      const pinned = visibleSecs.filter(s => s.pinned), unpinned = visibleSecs.filter(s => !s.pinned);
+      if (pinned.length > 0) {
+        html += `<div class="zone-pinned">`;
+        pinned.forEach((s, i) => { s.expanded = true; html += renderSection(s, { forceHeaderless: true }); if (i < pinned.length - 1) html += `<div class="block-divider"></div>`; });
+        html += `</div>`;
+      }
+      if (pinned.length > 0 && unpinned.length > 0) html += `<div class="zone-divider">可折叠区段</div>`;
+      html += `<div class="zone-accordion">` + unpinned.map(s => renderSection(s, { forceHeaderless: false })).join('') + `</div>`;
+    } else if (state.variant === 'D') {
+      visibleSecs.forEach(s => { html += renderSection(s); });
+    }
+    navScroll.innerHTML = html;
+  }
+  function renderMain() {
+    breadcrumb.innerHTML = state.selectedPath.map((seg, i) => `<span class="crumb-seg ${i === state.selectedPath.length - 1 ? 'current' : ''}">${seg}</span>${i === state.selectedPath.length - 1 ? '' : '<span class="crumb-sep">›</span>'}`).join('');
+    const baseFiles = SAMPLE_FILES[state.selectedItemId] || [
+      { name: 'README.md', date: '2026/12/25 18:10', type: 'Markdown', size: '6 KB' },
+      { name: '项目说明文档.docx', date: '2026/12/24 14:22', type: 'Word 文档', size: '184 KB' },
+      { name: '素材归档', date: '2026/12/22 10:05', type: '文件夹', size: '—', isDir: true }
+    ];
+    const q = state.searchQuery.trim().toLowerCase();
+    const filtered = q ? baseFiles.filter(f => f.name.toLowerCase().includes(q) || f.type.toLowerCase().includes(q)) : baseFiles;
+    fileTableBody.innerHTML = filtered.length
+      ? filtered.map(f => `<tr><td><div class="file-name-cell">${f.isDir ? ICONS.folder : ICONS.file}<span>${f.name}</span></div></td><td style="color:var(--text-secondary)">${f.date}</td><td style="color:var(--text-secondary)">${f.type}</td><td style="color:var(--text-secondary)">${f.size}</td></tr>`).join('')
+      : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">未找到匹配「${state.searchQuery}」的项目</td></tr>`;
+    const v = VARIANTS[state.variant];
+    briefTitle.textContent = v.title; briefDesc.textContent = v.desc;
+    renderStatePills();
+  }
+  function renderStatePills() {
+    const vis = state.sections.filter(s => s.visible);
+    const openCount = vis.filter(s => s.expanded).length;
+    const headerlessCount = vis.filter(s => (state.variant === 'A' && s.headerless) || (state.variant === 'B' && s.expanded) || (state.variant === 'C' && s.pinned) || (state.variant === 'D' && s.labelMode === 'hidden')).length;
+    statePills.innerHTML = `<span class="state-pill accent">可见区段 ${vis.length}/5</span><span class="state-pill">展开 ${openCount}</span><span class="state-pill">无标题块 ${headerlessCount}</span>`;
+  }
+  function renderSwitcher() {
+    swTabs.innerHTML = VARIANT_ORDER.map(id => {
+      const shortLabel = VARIANTS[id].short.replace(/^([A-D])\s·\s/, '');
+      return `<button class="sw-tab ${state.variant === id ? 'active' : ''}" data-sw="${id}"><span>${id}</span><span class="sw-long"> · ${shortLabel}</span></button>`;
+    }).join('');
+  }
+  function switchVariant(id) {
+    if (!VARIANTS[id]) return;
+    state.variant = id; state.sections = BASE_SECTIONS(); VARIANTS[id].init(state.sections); state.globalLabelModeD = 'mixed';
+    try { const url = new URL(window.location.href); url.searchParams.set('variant', id); window.history.replaceState({}, '', url.toString()); } catch (_) {}
+    closeCtxMenu(); renderSwitcher(); renderNav(); renderMain();
+  }
+  function openCtxMenu(x, y, secId) {
+    activeCtxSecId = secId;
+    const sec = state.sections.find(s => s.id === secId);
+    if (!sec) return;
+    const visibleSecsCount = state.sections.filter(s => s.visible).length;
+    let modeActions = '';
+    if (state.variant === 'A') modeActions = `<div class="ctx-item" data-act="toggleHeaderless"><span class="ctx-check">${sec.headerless ? ICONS.check : ''}</span><span class="ctx-item-label">${sec.headerless ? '取消固定并显示标题' : '固定并隐藏标题'}</span></div>`;
+    else if (state.variant === 'B') modeActions = `<div class="ctx-item" data-act="toggleExpand"><span class="ctx-check"></span><span class="ctx-item-label">${sec.expanded ? '折叠到底部胶囊' : '展开为无标题块'}</span></div>`;
+    else if (state.variant === 'C') modeActions = `<div class="ctx-item" data-act="togglePinC"><span class="ctx-check">${sec.pinned ? ICONS.check : ''}</span><span class="ctx-item-label">${sec.pinned ? '移回下方折叠区' : '固定到顶部无标题区'}</span></div>`;
+    else if (state.variant === 'D') modeActions = `<div class="ctx-item" data-act="setDMode" data-val="subtle"><span class="ctx-check">${sec.labelMode === 'subtle' ? ICONS.check : ''}</span><span class="ctx-item-label">标题：轻标签</span></div><div class="ctx-item" data-act="setDMode" data-val="hover"><span class="ctx-check">${sec.labelMode === 'hover' ? ICONS.check : ''}</span><span class="ctx-item-label">标题：悬停显现</span></div><div class="ctx-item" data-act="setDMode" data-val="hidden"><span class="ctx-check">${sec.labelMode === 'hidden' ? ICONS.check : ''}</span><span class="ctx-item-label">标题：完全隐藏</span></div>`;
+    const blockItemsSub = sec.items.map(it => `<div class="ctx-item" data-act="toggleItemVis" data-item="${it.id}"><span class="ctx-check">${it.visible !== false ? ICONS.check : ''}</span><span class="ctx-item-label">${it.name}</span></div>`).join('');
+    const allSecsSub = state.sections.map(s => `<div class="ctx-item ${s.visible && visibleSecsCount <= 1 ? 'disabled' : ''}" data-act="toggleSecVis" data-sec="${s.id}"><span class="ctx-check">${s.visible ? ICONS.check : ''}</span><span class="ctx-item-label">${s.title}</span></div>`).join('');
+    ctxMenu.innerHTML = `${modeActions}<div class="ctx-sep"></div><div class="ctx-item"><span class="ctx-item-label">本块显示项</span><span style="color:var(--text-tertiary)">${ICONS.chevronRight}</span><div class="ctx-submenu">${blockItemsSub}</div></div><div class="ctx-item"><span class="ctx-item-label">显示区段</span><span style="color:var(--text-tertiary)">${ICONS.chevronRight}</span><div class="ctx-submenu">${allSecsSub}</div></div><div class="ctx-sep"></div><div class="ctx-item ${visibleSecsCount <= 1 ? 'disabled' : ''}" data-act="hideSec"><span class="ctx-item-label">隐藏「${sec.title}」</span></div><div class="ctx-item" data-act="collapsePane"><span class="ctx-item-label">折叠导航窗格</span></div>`;
+    ctxMenu.classList.add('open');
+    ctxMenu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - 222))}px`;
+    ctxMenu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - 262))}px`;
+  }
+  function closeCtxMenu() { ctxMenu.classList.remove('open'); activeCtxSecId = null; }
+  navScroll.addEventListener('click', (e) => {
+    const addBtn = e.target.closest('[data-add-sec]');
+    if (addBtn) { e.stopPropagation(); const sec = state.sections.find(s => s.id === addBtn.dataset.addSec); if (sec) { const cur = state.selectedPath[state.selectedPath.length - 1] || '新项目'; sec.items.push({ id: `${sec.id}_${Date.now()}`, name: sec.id === 'smart_folders' ? `筛选: ${cur}` : cur, icon: sec.id === 'smart_folders' ? 'filter' : 'folder', visible: true, path: [...state.selectedPath] }); sec.expanded = true; renderNav(); renderStatePills(); showToast(`已添加到「${sec.title}」`); } return; }
+    const remBtn = e.target.closest('[data-remove-id]');
+    if (remBtn) { e.stopPropagation(); const sec = state.sections.find(s => s.id === remBtn.dataset.removeSec); if (sec) { sec.items = sec.items.filter(it => it.id !== remBtn.dataset.removeId); renderNav(); renderStatePills(); } return; }
+    const ctxBtn = e.target.closest('[data-ctx-sec]');
+    if (ctxBtn) { e.stopPropagation(); const r = ctxBtn.getBoundingClientRect(); openCtxMenu(r.right + 4, r.top, ctxBtn.dataset.ctxSec); return; }
+    const collapseBtn = e.target.closest('[data-collapse-sec]');
+    if (collapseBtn) { e.stopPropagation(); toggleSectionExpand(collapseBtn.dataset.collapseSec, false); return; }
+    const openChip = e.target.closest('[data-open-chip]');
+    if (openChip) { e.stopPropagation(); toggleSectionExpand(openChip.dataset.openChip, true); return; }
+    const pinBtn = e.target.closest('[data-pin-sec]');
+    if (pinBtn) { e.stopPropagation(); const sec = state.sections.find(s => s.id === pinBtn.dataset.pinSec); if (sec) { sec.pinned = true; sec.headerless = true; sec.expanded = true; renderNav(); renderStatePills(); showToast(`已将「${sec.title}」固定到顶部无标题区`); } return; }
+    const unpinBtn = e.target.closest('[data-unpin-sec]');
+    if (unpinBtn) { e.stopPropagation(); const sec = state.sections.find(s => s.id === unpinBtn.dataset.unpinSec); if (sec) { sec.pinned = false; sec.headerless = false; renderNav(); renderStatePills(); showToast(`已将「${sec.title}」移回下方折叠区`); } return; }
+    const twistie = e.target.closest('[data-twistie]');
+    if (twistie) { e.stopPropagation(); const node = state.sections.find(s => s.id === 'nav_tree')?.items.find(it => it.id === twistie.dataset.twistie); if (node) { node.open = !node.open; twistie.classList.toggle('open', node.open); const ch = navScroll.querySelector(`[data-children-of="${node.id}"]`); if (ch) ch.classList.toggle('closed', !node.open); flashTelemetry(`${node.open ? '展开' : '收起'}目录树「${node.name}」`); } return; }
+    const header = e.target.closest('[data-toggle-sec]');
+    if (header) { toggleSectionExpand(header.dataset.toggleSec); return; }
+    const itemEl = e.target.closest('[data-item-id]');
+    if (itemEl) {
+      const sec = state.sections.find(s => s.id === itemEl.dataset.secId);
+      let found = null;
+      if (sec) for (const it of sec.items) { if (it.id === itemEl.dataset.itemId) { found = it; break; } if (it.children) { const c = it.children.find(ch => ch.id === itemEl.dataset.itemId); if (c) { found = c; break; } } }
+      if (found) { state.selectedItemId = found.id; state.selectedPath = found.path || [found.name]; navScroll.querySelectorAll('.selected').forEach(el => el.classList.remove('selected')); itemEl.classList.add('selected'); renderMain(); }
+    }
+  });
+  navScroll.addEventListener('contextmenu', (e) => { const secEl = e.target.closest('[data-sec-id], [data-ctx-target]'); if (!secEl) return; e.preventDefault(); openCtxMenu(e.clientX, e.clientY, secEl.dataset.secId || secEl.dataset.ctxTarget); });
+  ctxMenu.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-act]'); if (!item || !activeCtxSecId) return;
+    const sec = state.sections.find(s => s.id === activeCtxSecId), act = item.dataset.act;
+    if (act === 'toggleHeaderless' && sec) { sec.headerless = !sec.headerless; sec.pinned = sec.headerless; if (sec.headerless) sec.expanded = true; renderNav(); renderStatePills(); showToast(sec.headerless ? `「${sec.title}」已固定并隐藏标题` : `已恢复「${sec.title}」标题`); closeCtxMenu(); }
+    else if (act === 'toggleExpand' && sec) { toggleSectionExpand(sec.id); closeCtxMenu(); }
+    else if (act === 'togglePinC' && sec) { sec.pinned = !sec.pinned; sec.headerless = sec.pinned; if (sec.pinned) sec.expanded = true; renderNav(); renderStatePills(); closeCtxMenu(); }
+    else if (act === 'setDMode' && sec) { sec.labelMode = item.dataset.val; if (sec.labelMode === 'hidden') sec.expanded = true; state.globalLabelModeD = 'mixed'; renderNav(); renderStatePills(); closeCtxMenu(); }
+    else if (act === 'toggleItemVis' && sec) { const t = sec.items.find(it => it.id === item.dataset.item); if (t) { t.visible = t.visible === false ? true : false; renderNav(); const r = ctxMenu.getBoundingClientRect(); openCtxMenu(r.left, r.top, activeCtxSecId); } }
+    else if (act === 'toggleSecVis') { const ts = state.sections.find(s => s.id === item.dataset.sec); const vc = state.sections.filter(s => s.visible).length; if (ts && (!ts.visible || vc > 1)) { ts.visible = !ts.visible; renderNav(); renderStatePills(); const r = ctxMenu.getBoundingClientRect(); openCtxMenu(r.left, r.top, activeCtxSecId); } }
+    else if (act === 'hideSec' && sec) { if (state.sections.filter(s => s.visible).length > 1) { sec.visible = false; renderNav(); renderStatePills(); showToast(`已隐藏「${sec.title}」，右键其他区段可重新勾选`); } closeCtxMenu(); }
+    else if (act === 'collapsePane') { state.paneCollapsed = true; renderNav(); showToast('导航窗格已折叠，点击左上角图标可重新展开'); closeCtxMenu(); }
+  });
+  document.addEventListener('click', (e) => { if (!ctxMenu.contains(e.target)) closeCtxMenu(); });
+  navTopTools.addEventListener('click', (e) => { const b = e.target.closest('[data-dmode]'); if (!b) return; state.globalLabelModeD = b.dataset.dmode; state.sections.forEach(s => { s.labelMode = b.dataset.dmode; if (b.dataset.dmode === 'hidden') s.expanded = true; }); renderNav(); renderStatePills(); });
+  document.getElementById('btnTogglePane').addEventListener('click', () => { state.paneCollapsed = !state.paneCollapsed; renderNav(); });
+  document.getElementById('btnTheme').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', state.theme); });
+  searchInput.addEventListener('input', (e) => { state.searchQuery = e.target.value; renderMain(); });
+  const getCollapsible = () => state.sections.filter(s => s.visible && !(state.variant === 'A' && s.headerless) && !(state.variant === 'C' && s.pinned) && !(state.variant === 'D' && s.labelMode === 'hidden'));
+  document.getElementById('btnTestAllCollapse').addEventListener('click', () => { const c = getCollapsible(); if (!c.length) { showToast('当前区段均为无标题常驻块，请先切换或取消固定'); return; } c.forEach(s => toggleSectionExpand(s.id, false)); showToast('已全部折叠，350ms 后自动展开首项验证动画'); setTimeout(() => toggleSectionExpand(c[0].id, true), 350); });
+  document.getElementById('btnTestSecondOpen').addEventListener('click', () => { const c = getCollapsible(); const t = c.find(s => !s.expanded) || c[c.length - 1]; if (!t) return; if (t.expanded) { toggleSectionExpand(t.id, false); setTimeout(() => toggleSectionExpand(t.id, true), 260); } else toggleSectionExpand(t.id, true); });
+  document.getElementById('btnTestInstantClose').addEventListener('click', () => { const o = getCollapsible().find(s => s.expanded); if (!o) { showToast('当前没有已展开的可折叠区段'); return; } toggleSectionExpand(o.id, false); });
+  document.getElementById('btnResetVariant').addEventListener('click', () => { switchVariant(state.variant); showToast(`已重置方案 ${state.variant}`); });
+  document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', () => setAnimMs(Number(b.dataset.ms))));
+  swTabs.addEventListener('click', (e) => { const t = e.target.closest('[data-sw]'); if (t) switchVariant(t.dataset.sw); });
+  document.getElementById('btnPrevVariant').addEventListener('click', () => { const i = VARIANT_ORDER.indexOf(state.variant); switchVariant(VARIANT_ORDER[(i - 1 + VARIANT_ORDER.length) % VARIANT_ORDER.length]); });
+  document.getElementById('btnNextVariant').addEventListener('click', () => { const i = VARIANT_ORDER.indexOf(state.variant); switchVariant(VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length]); });
+  document.addEventListener('keydown', (e) => { const tag = (e.target && e.target.tagName) || ''; if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return; if (e.key === 'ArrowLeft') { const i = VARIANT_ORDER.indexOf(state.variant); switchVariant(VARIANT_ORDER[(i - 1 + VARIANT_ORDER.length) % VARIANT_ORDER.length]); } else if (e.key === 'ArrowRight') { const i = VARIANT_ORDER.indexOf(state.variant); switchVariant(VARIANT_ORDER[(i + 1) % VARIANT_ORDER.length]); } else if (e.key === 'Escape') closeCtxMenu(); });
+  const resizer = document.getElementById('navResizer'); let resizing = false;
+  resizer.addEventListener('mousedown', (e) => { resizing = true; resizer.classList.add('dragging'); e.preventDefault(); });
+  document.addEventListener('mousemove', (e) => { if (!resizing) return; navPane.style.setProperty('--pane-w', `${Math.max(196, Math.min(360, e.clientX))}px`); });
+  document.addEventListener('mouseup', () => { if (resizing) { resizing = false; resizer.classList.remove('dragging'); } });
+  setAnimMs(120); renderSwitcher(); renderNav(); renderMain();
+})();
+</script>
+</body>
+</html>
